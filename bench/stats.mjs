@@ -1,4 +1,4 @@
-// Intervals for the rates the benchmark reports. With 15 to 35 pairs in a group of the design and
+// Intervals for the rates the benchmark reports. With 15 to 39 pairs in a group of the design and
 // held-out sets, one pair moves a rate by 3 to 7 points, so each rate is printed with its 95% interval and a difference of a pair
 // or two is not read as real.
 
