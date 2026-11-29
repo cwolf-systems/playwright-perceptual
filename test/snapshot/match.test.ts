@@ -126,7 +126,9 @@ describe('matchSnapshot', () => {
       mode: 'default',
     });
     expect(result.pass).toBe(false);
-    expect(result.message).toMatch(/kept changing for 20 ms\.\nThe last two:/);
+    expect(result.message).toMatch(
+      /kept changing for 20 ms\.\nThe last two:\n16 pixels \(100\.00% of the image\) changed\./,
+    );
   });
 
   it('stops counting past the allowance, and reports the full count from the diff', async () => {
