@@ -16,9 +16,9 @@ CIEDE2000 colour difference, where 1.0 is about the smallest difference anyone c
 
 Built for pages a GPU draws: maps, charts, 3D, canvas, gradients. Two machines render them a little
 differently, so exact comparison fails on changes nobody can see, while Playwright's default
-comparator passes changes people can. On 205 labelled pairs it caught all 48 faint regressions;
-Playwright's default caught none. Baselines, update modes and the HTML report's image diff work as
-they do for `toHaveScreenshot`.
+comparator passes changes people can. On the 220 labelled pairs of its accuracy benchmark it
+caught all 51 faint regressions; Playwright's default caught none. Baselines, update modes and the
+HTML report's image diff work as they do for `toHaveScreenshot`.
 
 ## Install
 
