@@ -27,8 +27,10 @@ It behaves like `toHaveScreenshot`:
   that differ; `all` rewrites every one; `none` writes nothing. Before Playwright 1.64, which added
   `default`, `missing` was the default and failed; the matcher follows the installed version.
 - Failures attach `<name>-expected`, `-actual` and `-diff` images, which the HTML report shows
-  as an image diff, and the message gives the changed pixels and the ΔE00 distribution. In the diff
-  image, changes are red, anti-aliasing yellow, sub-pixel shifts blue and rounding pale blue.
+  as an image diff, and the message gives the changed pixels, the ΔE00 distribution, where the
+  largest counted change is and the box the counted pixels lie in. In the diff image, changes are
+  red, anti-aliasing yellow, sub-pixel shifts blue and rounding pale blue. `compareImages` returns
+  the same as `peak` and `bounds`.
 - `.not` passes when the screenshot differs from its baseline; it never writes one.
 
 ## Pixels: `toBePerceptuallyNear`

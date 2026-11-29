@@ -56,6 +56,21 @@ export interface DeltaEStats {
   readonly max: number;
 }
 
+/** A pixel and its colour difference. */
+export interface Peak {
+  readonly x: number;
+  readonly y: number;
+  readonly deltaE: number;
+}
+
+/** A rectangle of pixels: its top-left pixel and its size. */
+export interface PixelBox {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
 /** What the perceptual comparator reports. */
 export interface PerceptualComparison extends Comparison {
   /** Pixels past `maxDeltaE`, excluding rounding, anti-aliasing and shifts. */
@@ -71,6 +86,14 @@ export interface PerceptualComparison extends Comparison {
   /** Pixels past `maxDeltaE` skipped as sub-pixel shifts. */
   readonly shifted: number;
   readonly deltaE: DeltaEStats;
+  /**
+   * The counted pixel with the largest ΔE00, the first in reading order on a tie; null when none
+   * counted. When counting stopped at a limit, over the pixels read before it stopped. Always set
+   * by this package's comparator; optional so that comparisons built by hand still type-check.
+   */
+  readonly peak?: Peak | null;
+  /** The smallest box holding every counted pixel, null when none counted; as `peak`, otherwise. */
+  readonly bounds?: PixelBox | null;
 }
 
 /** The replaceable parts of the perceptual comparator. `null` turns a detector off. */

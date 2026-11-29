@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Where the change is.** A comparison reports `peak`, the counted pixel with the largest ΔE00
+  (`{ x, y, deltaE }`, the first in reading order on a tie), and `bounds`, the smallest box holding
+  every counted pixel (`{ x, y, width, height }`); both are null when nothing counted. The failure
+  message gives both. Pixels set aside as rounding, anti-aliasing or shifts are not in either.
+  When counting stopped at the allowance, both cover the pixels read before it stopped, as the
+  ΔE00 statistics do. One box covers all counted pixels, however many separate regions they form.
+- Migration: none needed. `PerceptualComparison.peak` and `.bounds` are optional in the type, so
+  comparisons built by hand, such as test doubles of a custom comparator, still type-check; this
+  package's comparator always sets them. The types `Peak` and `PixelBox` are exported.
+
 ## 0.3.0 (2026-11-28)
 
 What this release is for: making the accuracy claims checkable. **It changes no package code**:

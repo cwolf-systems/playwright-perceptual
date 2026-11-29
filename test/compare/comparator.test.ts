@@ -200,3 +200,73 @@ describe('PerceptualComparator', () => {
     expect(() => new PerceptualComparator({ maxDeltaE: -1 })).toThrow(InvalidOptionError);
   });
 });
+
+describe('where the counted pixels are', () => {
+  const RED: Rgba = [200, 40, 40, 255];
+  const PINK: Rgba = [160, 100, 100, 255];
+
+  it('reports the largest counted change and the box around every counted pixel', () => {
+    const changed = solid(20, 10, GREY);
+    setPixel(changed, 3, 2, PINK);
+    setPixel(changed, 15, 7, RED);
+    setPixel(changed, 9, 4, PINK);
+    const result = compareImages(solid(20, 10, GREY), changed);
+    expect(result.differing).toBe(3);
+    expect(result.peak).toEqual({ x: 15, y: 7, deltaE: result.deltaE.max });
+    expect(result.bounds).toEqual({ x: 3, y: 2, width: 13, height: 6 });
+  });
+
+  it('takes the first pixel in reading order when two differ equally', () => {
+    const changed = solid(8, 8, GREY);
+    setPixel(changed, 6, 1, RED);
+    setPixel(changed, 2, 5, RED);
+    const { peak, bounds } = compareImages(solid(8, 8, GREY), changed);
+    expect(peak).toMatchObject({ x: 6, y: 1 });
+    expect(bounds).toEqual({ x: 2, y: 1, width: 5, height: 5 });
+  });
+
+  it('leaves out pixels set aside, and reports nothing where nothing counted', () => {
+    const changed = solid(10, 4, [69, 123, 136, 255]);
+    // Within one level in every channel: rounding, set aside.
+    setPixel(changed, 0, 0, [70, 124, 135, 255]);
+    setPixel(changed, 8, 3, RED);
+    const expected = solid(10, 4, [69, 123, 136, 255]);
+    const result = compareImages(expected, changed, { maxDeltaE: 0 });
+    expect(result.rounded).toBe(1);
+    expect(result.bounds).toEqual({ x: 8, y: 3, width: 1, height: 1 });
+    const none = compareImages(expected, expected);
+    expect(none.peak).toBeNull();
+    expect(none.bounds).toBeNull();
+    expect(none.notes.some((line) => line.startsWith('Largest counted change'))).toBe(false);
+  });
+
+  it('says where in its notes', () => {
+    const changed = solid(6, 6, GREY);
+    setPixel(changed, 1, 2, RED);
+    setPixel(changed, 4, 3, RED);
+    const result = compareImages(solid(6, 6, GREY), changed);
+    expect(result.notes).toContain(
+      `Largest counted change: ΔE00 ${result.deltaE.max.toFixed(2)} at x 1, y 2. ` +
+        'Counted pixels lie within x 1–4, y 2–3.',
+    );
+  });
+
+  it('covers only the pixels read before counting stopped at a limit', () => {
+    const changed = solid(4, 4, RED);
+    const stopped = new PerceptualComparator().compare(solid(4, 4, GREY), changed, 2);
+    expect(stopped.exceeded).toBe(true);
+    expect(stopped.bounds).toEqual({ x: 0, y: 0, width: 3, height: 1 });
+    expect(stopped.peak).toMatchObject({ x: 0, y: 0 });
+  });
+
+  it('reports the same from a diff as from a comparison', () => {
+    const changed = solid(5, 5, GREY);
+    setPixel(changed, 2, 3, RED);
+    const comparator = new PerceptualComparator();
+    const { peak, bounds } = comparator.diff(solid(5, 5, GREY), changed);
+    expect({ peak, bounds }).toEqual({
+      peak: comparator.compare(solid(5, 5, GREY), changed).peak,
+      bounds: { x: 2, y: 3, width: 1, height: 1 },
+    });
+  });
+});
