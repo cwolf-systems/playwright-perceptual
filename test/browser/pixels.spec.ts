@@ -53,6 +53,14 @@ test('within counts whole pixels: exactly 90% unchanged passes at 0.9', () => {
   expect(actual).not.toBePerceptuallyNear(expected, { within: 0.91 });
 });
 
+test('a failure reports the full count, though the verdict stops counting at the allowance', () => {
+  const expected = filled(10, 10, [41, 90, 160, 255]);
+  const actual = filled(10, 10, [200, 90, 160, 255]);
+  expect(() => {
+    expect(actual).toBePerceptuallyNear(expected, { within: 0.5 });
+  }).toThrow(/\n100 pixels \(100\.00% of the image\) changed\./);
+});
+
 test('images of different sizes fail with their sizes, rather than throwing', () => {
   const small = filled(8, 8, [128, 128, 128, 255]);
   const large = filled(16, 16, [128, 128, 128, 255]);
