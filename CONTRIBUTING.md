@@ -115,9 +115,10 @@ must come from a script in this repository, or say that they were measured elsew
 
 ## Commits and merging
 
-- Commit under your own name and email address. Pull requests are merged by fast-forward, so your
-  commits land on `main` as they are, with your authorship kept, and `main` stays linear. Rebase
-  on `main`; don't merge `main` into your branch.
+- Commit under your own name and email address. Pull requests are merged with a merge commit, so
+  your commits land on `main` as they are, with your authorship kept. A stack of pull requests,
+  each based on the one before, merges bottom first, each retargeted to `main` in turn. Rebase on
+  `main`; don't merge `main` into your branch.
 - `CWOLFSYSTEMS <info@cwolfsystems.com>` is the maintainer's identity only, for the maintainer's
   own commits. Don't commit under it.
 - Each commit is one logical change. Its message says what changed and why.

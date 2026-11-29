@@ -73,9 +73,12 @@ Items 1 and 2 are the same problem: detail too fine for anyone to see, judged pi
 
 ## Gaps in the benchmark
 
-- **One platform.** Accuracy is measured on macOS only. The browser suite runs on Linux, macOS and
-  Windows, but only checks pass or fail on a handful of pages. Running the benchmark in CI on all
-  three and publishing each table is next.
+- **Platforms.** The judge runs in CI on Linux, macOS and Windows and publishes each table. On
+  Linux and Windows one re-run of the same commit rendered all 154 pairs they rendered then with
+  the same bytes, so rendered pairs are enforced there, the self-noise pairs added since among
+  them; 30 are not rendered there (the GPU pairs, and Firefox on the WebGL pages); on macOS four Firefox pairs on the WebGL pages moved, so its
+  rendered pairs are reported, not enforced. The full comparison of every comparator
+  (`npm run bench:accuracy`) still runs on macOS only.
 - **Labels by construction.** Each variant is labelled by how it was made: a change of one colour
   level should match, a ΔE00 3 to 11 change should not. No person has judged the pairs. A small
   labelling study, with observers asked whether two images differ, in the manner of ITU-R BT.500,
@@ -86,14 +89,16 @@ Items 1 and 2 are the same problem: detail too fine for anyone to see, judged pi
 - **Small counts.** With 15 to 39 pairs per group of the design and held-out sets, one pair moves
   a rate by 3 to 7 points. The tables give each rate's 95% interval (Wilson, 1927): 9 to 45 points
   wide on those sets. Only more pairs per group would narrow them.
-- **Missing cases.** No pair removes a one-pixel line, such as an overlay outline or a grid line.
-  Spatial filtering, below, could hide exactly that, so the case has to exist before filtering is
-  tried. Also missing: text anti-aliasing changes (subpixel to greyscale), font hinting changes,
-  and dark themes.
-- **Self-noise.** Each page should be rendered several times in the same browser to measure how
-  much it differs from itself. WebKit's map differs between two loads by two pixels at ΔE00 1.05.
-  The synthetic set reproduces two kinds of self-noise reported by a renderer (a label on another
-  pixel, a box one row taller), but this repository's own pages are still rendered once.
+- **Cases drawn rather than rendered.** A removed one-pixel line is rendered in every browser, but
+  the text anti-aliasing and hinting changes and the dark-theme changes are drawn from scratch
+  (`bench/cases.mjs`), since browsers cannot switch them alike on every platform. Spatial
+  filtering, below, could hide such changes, and would be judged on these pairs.
+- **Self-noise.** Each page is rendered ten times in one browser
+  (`npm run bench:accuracy -- --self-noise`), on the maintainer's machine only. WebKit's map at 1×
+  differed once in eight runs, and again in the judge's render for its baseline, so its pairs are
+  judged as should-match; this package counts no pixel on them, and which other comparators fail
+  that difference is not known. The synthetic set reproduces two kinds of self-noise reported by a
+  renderer (a label on another pixel, a box one row taller).
 - **Synthetic pairs.** The synthetic set reproduces reported findings from images generated from
   scratch, since the original captures carry third-party map tiles. Each was checked to produce
   the same classes of pixel as the capture it stands for, but seven pairs written alongside a fix
@@ -111,8 +116,9 @@ sub-pixel movement. S-CIELAB (Zhang and Wandell, 1997) filters each opponent col
 separately before ΔE; Johnson and Fairchild (2003) pair it with CIEDE2000. FLIP (Andersson et al., 2020) does the same in a perceptual space, with HyAB as the distance, adds a term for edges and
 points, and states viewing conditions as pixels per degree.
 
-The risk is hiding thin lines that matter. Judge it on the one-pixel-line case above, as well as
-on the 2D map pair and the shifted text and maps.
+The risk is hiding thin lines that matter. Judge it on the removed-line pairs and the cases set
+("Cases drawn rather than rendered", above), as well as on the 2D map pair and the shifted text
+and maps.
 
 ### Global sub-pixel registration
 
