@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Faster
+
+- **A failing `toMatchPerceptually` compares every pixel once, not twice.** Its failure message takes
+  the comparison its diff image is painted from, and the verdict once the page is stable stops
+  counting at the allowance, as it already did while waiting. With every pixel of a 1920×1080
+  screenshot changed, a failure's work drops from about 1.98 s to 1.16 s, and at 3200×2000 from
+  5.66 s to 3.27 s ([speed page](docs/benchmarks/speed.md#a-failing-assertion)). The message is the
+  same.
+- **`toBePerceptuallyNear` stops counting at its allowance for its verdict.** A failure's message
+  still gives the full count, compared once more when it is asked for; a `.not` assertion whose
+  pixels differ, as expected, no longer compares every pixel.
+- A custom `ImageComparator` sees `compare` called with a limit for every verdict, and a failing
+  screenshot's message comes from its `diff`, which the interface already describes as `compare`
+  plus the painted image.
+
 ### Added
 
 - **Where the change is.** A comparison reports `peak`, the counted pixel with the largest ΔE00
