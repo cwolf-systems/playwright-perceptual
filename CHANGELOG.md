@@ -39,7 +39,7 @@ the comparison was rejected by those rules, as was issue #2's fix, so neither is
   (`bench/results/judge-baseline-0.3.0-<platform>.json`). Before, they were compared only on the
   maintainer's machine, before a release.
 - Re-run once, three days later on the same commit and a newer weekly image, Linux and Windows
-  rendered all 154 of the pairs they render with the same bytes (the 16 GPU pairs and 14 Firefox
+  rendered all 154 pairs they rendered then with the same bytes (the 16 GPU pairs and 14 Firefox
   pairs on the WebGL pages are not rendered there), so a lost rendered verdict there fails the job.
   The 45 self-noise pairs, added after that re-run, are enforced there too. macOS moved four pairs
   of 184 (Firefox on the WebGL pages), so its rendered pairs are reported, not enforced

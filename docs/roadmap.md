@@ -74,9 +74,9 @@ Items 1 and 2 are the same problem: detail too fine for anyone to see, judged pi
 ## Gaps in the benchmark
 
 - **Platforms.** The judge runs in CI on Linux, macOS and Windows and publishes each table. On
-  Linux and Windows one re-run of the same commit rendered all 154 of the pairs they render with
-  the same bytes, so rendered pairs are enforced there; 30 are not rendered there (the GPU pairs,
-  and Firefox on the WebGL pages); on macOS four Firefox pairs on the WebGL pages moved, so its
+  Linux and Windows one re-run of the same commit rendered all 154 pairs they rendered then with
+  the same bytes, so rendered pairs are enforced there, the self-noise pairs added since among
+  them; 30 are not rendered there (the GPU pairs, and Firefox on the WebGL pages); on macOS four Firefox pairs on the WebGL pages moved, so its
   rendered pairs are reported, not enforced. The full comparison of every comparator
   (`npm run bench:accuracy`) still runs on macOS only.
 - **Labels by construction.** Each variant is labelled by how it was made: a change of one colour
