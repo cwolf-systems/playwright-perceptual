@@ -126,10 +126,12 @@ describe('matchSnapshot', () => {
       mode: 'default',
     });
     expect(result.pass).toBe(false);
-    expect(result.message).toMatch(/kept changing for 20 ms\.\nThe last two:/);
+    expect(result.message).toMatch(
+      /kept changing for 20 ms\.\nThe last two:\n16 pixels \(100\.00% of the image\) changed\./,
+    );
   });
 
-  it('stops counting past the allowance only while waiting, and reports the full count', async () => {
+  it('stops counting past the allowance, and reports the full count from the diff', async () => {
     const limits: (number | undefined)[] = [];
     const comparator = new (class extends PerceptualComparator {
       override compare(...[expected, actual, limit]: Parameters<PerceptualComparator['compare']>) {
@@ -144,8 +146,9 @@ describe('matchSnapshot', () => {
       tolerance: { maxDiffPixels: 2 },
       mode: 'default',
     });
-    // The first capture against the baseline, the second against the first, then the verdict.
-    expect(limits).toEqual([2, 2, undefined]);
+    // The first capture against the baseline, the second against the first, then the verdict:
+    // none compares in full, since the message takes the diff's comparison.
+    expect(limits).toEqual([2, 2, 2]);
     expect(result.message).toMatch(/^16 pixels \(100\.00% of the image\) changed\./);
   });
 

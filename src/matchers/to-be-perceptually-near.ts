@@ -32,15 +32,22 @@ export function createToBePerceptuallyNear(defaults: MatcherDefaults): ToBePerce
       };
     }
 
-    const comparison = comparatorFor(options).compare(expected, actual);
-    const pass = comparison.differing <= wholePixels((1 - within) * actual.width * actual.height);
+    // With .not, more pixels changed than allowed is the expected outcome: the assertion passes
+    // and no message is asked for, so counting can stop there. Without it, that outcome is a
+    // failure whose message gives the full count, so the comparison runs in full once.
+    const comparator = comparatorFor(options);
+    const allowed = wholePixels((1 - within) * actual.width * actual.height);
+    const verdict = comparator.compare(expected, actual, this.isNot ? allowed : undefined);
+    const pass = verdict.differing <= allowed;
+    let complete = verdict.exceeded ? null : verdict;
+    const full = () => (complete ??= comparator.compare(expected, actual));
     const expectation = this.isNot
       ? 'Expected the pixels to differ visibly.'
       : `Expected ${percent(within)} of pixels unchanged.`;
     return {
       pass,
       name: NAME,
-      message: () => `${hint}\n\n${expectation}\n${describeComparison(comparison)}`,
+      message: () => `${hint}\n\n${expectation}\n${describeComparison(full())}`,
     };
   };
 }

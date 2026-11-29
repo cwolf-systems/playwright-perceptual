@@ -49,6 +49,47 @@ Node 22.22, Apple M4, milliseconds.
   953 ms with 10%, and 3,289 against 4,754 ms with everything changed. It returns at once for
   identical files, since it compares the encoded bytes first.
 
+## A failing assertion
+
+What a failing assertion costs, part by part: `node bench/speed-failure.mjs` after `npm run build`,
+on the same images as above, Node 22.22, Apple M4, median of 7 runs, milliseconds. The page is
+stable and differs from its baseline; nothing is allowed.
+
+| Size      | Changed | Decode ×3 | Compare, stopping | Compare, stable | Diff + encode | toMatchPerceptually | With a separate full compare | Compare, full |
+| --------- | ------- | --------- | ----------------- | --------------- | ------------- | ------------------- | ---------------------------- | ------------- |
+| 1920×1080 | 10%     | 155.9     | 6.4               | 9.8             | 245.8         | 424.4               | 519.1                        | 101.1         |
+| 1920×1080 | 100%    | 153.9     | 5.9               | 7.2             | 1077.9        | 1250.8              | 2169.4                       | 924.4         |
+| 3200×2000 | 10%     | 443.2     | 5.9               | 22.3            | 712.0         | 1189.3              | 1471.0                       | 287.6         |
+| 3200×2000 | 100%    | 442.7     | 6.0               | 22.6            | 2889.5        | 3366.8              | 5839.5                       | 2478.7        |
+
+`toMatchPerceptually` decodes the baseline and two screenshots, compares the first screenshot with
+the baseline and the stable page's verdict, both stopping at the allowance, compares the two
+screenshots, and paints and encodes the diff image, whose comparison the failure message uses.
+Until the unreleased change the message compared every pixel once more, in place of the verdict's
+stopping comparison: the "with a separate full compare" column. Decoding and the diff image are
+what remain.
+
+`toBePerceptuallyNear` compares in full, the "compare, full" column, as its failure message needs.
+With `.not` it stops at the allowance: a `.not` assertion whose pixels differ, as expected, costs a
+"compare, stopping".
+
+### Calling the colour difference directly
+
+The comparator calls its colour difference through the replaceable part (`ComparatorParts`), and
+caches ΔE by pair of colours. A local build with one line of `src/compare/comparator.ts` changed,
+`this.colorDifference(…)` to `deltaE2000(…)`, not committed, was timed against the build as it is
+with `bench/speed-ab.mjs` (Node 22.22, Apple M4, load average 2 to 4): after ÷ before 0.98 to
+1.02. The last column is `bench/speed-ab.mjs` with the build as it is on both sides: 0.98 to 1.01. The indirection costs nothing
+measurable, so it stays.
+
+| Size      | Changed | As it is | Called directly | ratio | As it is, against itself |
+| --------- | ------- | -------- | --------------- | ----- | ------------------------ |
+| 1280×720  | 10%     | 50.7     | 51.6            | 1.02  | 1.01                     |
+| 1280×720  | 100%    | 435.1    | 429.2           | 0.99  | 0.99                     |
+| 1920×1080 | 1%      | 19.8     | 19.6            | 0.99  | 1.01                     |
+| 1920×1080 | 10%     | 93.9     | 92.9            | 0.99  | 1.00                     |
+| 1920×1080 | 100%    | 923.3    | 907.0           | 0.98  | 0.98                     |
+
 ## Where the change is (unreleased)
 
 Reporting the largest counted change and the box around the counted pixels adds a few comparisons
