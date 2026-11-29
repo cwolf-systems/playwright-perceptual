@@ -10,8 +10,11 @@
 //      message takes that comparison.
 // The pauses between screenshots are left out: they are waiting, not work.
 //
-// toBePerceptuallyNear stops at its allowance for the verdict, and a failure's message compares in
-// full: the "compare, full" column.
+// The "with a separate full compare" column adds a full comparison for the message in place of the
+// stable page's stopping one, as a matcher would that did not take the diff's comparison.
+//
+// toBePerceptuallyNear compares in full, the "compare, full" column; with .not it stops at the
+// allowance, the "compare, stopping" column.
 
 import { cpus } from 'node:os';
 import { performance } from 'node:perf_hooks';
@@ -49,9 +52,9 @@ const ms = (value) => value.toFixed(1);
 
 console.log(`Node ${process.version}, ${cpus()[0].model}, median of ${RUNS} runs, milliseconds\n`);
 console.log(
-  '| Size | Changed | 1. decode ×3 | 2. compare, stopping | 3. compare, stable | 4. diff + encode | toMatchPerceptually | compare, full |',
+  '| Size | Changed | 1. decode ×3 | 2. compare, stopping | 3. compare, stable | 4. diff + encode | toMatchPerceptually | with a separate full compare | compare, full |',
 );
-console.log('|---|---|---|---|---|---|---|---|');
+console.log('|---|---|---|---|---|---|---|---|---|');
 
 const comparator = new PerceptualComparator();
 for (const [width, height] of SIZES) {
@@ -70,8 +73,9 @@ for (const [width, height] of SIZES) {
     const diff = median(() => encodePng(comparator.diff(baseline, shot).diff));
     const full = median(() => comparator.compare(baseline, shot));
     const toMatch = decode + 2 * stopping + stable + diff;
+    const separate = toMatch - stopping + full;
     console.log(
-      `| ${width}×${height} | ${fraction * 100}% | ${[decode, stopping, stable, diff, toMatch, full].map(ms).join(' | ')} |`,
+      `| ${width}×${height} | ${fraction * 100}% | ${[decode, stopping, stable, diff, toMatch, separate, full].map(ms).join(' | ')} |`,
     );
   }
 }

@@ -55,30 +55,31 @@ What a failing assertion costs, part by part: `node bench/speed-failure.mjs` aft
 on the same images as above, Node 22.22, Apple M4, median of 7 runs, milliseconds. The page is
 stable and differs from its baseline; nothing is allowed.
 
-| Size      | Changed | Decode ×3 | Compare, stopping | Compare, stable | Diff + encode | toMatchPerceptually | Compare, full |
-| --------- | ------- | --------- | ----------------- | --------------- | ------------- | ------------------- | ------------- |
-| 1920×1080 | 10%     | 153.5     | 6.2               | 9.3             | 221.2         | 396.5               | 89.4          |
-| 1920×1080 | 100%    | 155.6     | 7.2               | 7.3             | 979.9         | 1157.3              | 826.5         |
-| 3200×2000 | 10%     | 435.5     | 5.7               | 22.1            | 672.3         | 1141.4              | 279.2         |
-| 3200×2000 | 100%    | 440.0     | 5.7               | 22.1            | 2797.9        | 3271.4              | 2398.2        |
+| Size      | Changed | Decode ×3 | Compare, stopping | Compare, stable | Diff + encode | toMatchPerceptually | With a separate full compare | Compare, full |
+| --------- | ------- | --------- | ----------------- | --------------- | ------------- | ------------------- | ---------------------------- | ------------- |
+| 1920×1080 | 10%     | 155.9     | 6.4               | 9.8             | 245.8         | 424.4               | 519.1                        | 101.1         |
+| 1920×1080 | 100%    | 153.9     | 5.9               | 7.2             | 1077.9        | 1250.8              | 2169.4                       | 924.4         |
+| 3200×2000 | 10%     | 443.2     | 5.9               | 22.3            | 712.0         | 1189.3              | 1471.0                       | 287.6         |
+| 3200×2000 | 100%    | 442.7     | 6.0               | 22.6            | 2889.5        | 3366.8              | 5839.5                       | 2478.7        |
 
 `toMatchPerceptually` decodes the baseline and two screenshots, compares the first screenshot with
 the baseline and the stable page's verdict, both stopping at the allowance, compares the two
 screenshots, and paints and encodes the diff image, whose comparison the failure message uses.
-Until the unreleased change, the message compared every pixel once more: one "compare, full" in
-place of one "compare, stopping", so 479.7 instead of 396.5 ms at 1920×1080 with 10% changed,
-1,976.6 instead of 1,157.3 with everything changed, and at 3200×2000 1,414.9 instead of 1,141.4 and
-5,663.9 instead of 3,271.4. Decoding and the diff image are what remain.
+Until the unreleased change the message compared every pixel once more, in place of the verdict's
+stopping comparison: the "with a separate full compare" column. Decoding and the diff image are
+what remain.
 
-"Compare, full" is also what `toBePerceptuallyNear` pays for a failure's message; its verdict now
-stops at the allowance, so a `.not` assertion whose pixels differ costs a "compare, stopping".
+`toBePerceptuallyNear` compares in full, the "compare, full" column, as its failure message needs.
+With `.not` it stops at the allowance: a `.not` assertion whose pixels differ, as expected, costs a
+"compare, stopping".
 
 ### Calling the colour difference directly
 
 The comparator calls its colour difference through the replaceable part (`ComparatorParts`), and
-caches ΔE by pair of colours. A build with `deltaE2000` called directly in its place, against the
-build as it is, with `bench/speed-ab.mjs` (Node 22.22, Apple M4, load average 2 to 4): after ÷
-before 0.98 to 1.02, and the build against itself 0.98 to 1.01. The indirection costs nothing
+caches ΔE by pair of colours. A local build with one line of `src/compare/comparator.ts` changed,
+`this.colorDifference(…)` to `deltaE2000(…)`, not committed, was timed against the build as it is
+with `bench/speed-ab.mjs` (Node 22.22, Apple M4, load average 2 to 4): after ÷ before 0.98 to
+1.02. The last column is `bench/speed-ab.mjs` with the build as it is on both sides: 0.98 to 1.01. The indirection costs nothing
 measurable, so it stays.
 
 | Size      | Changed | As it is | Called directly | ratio | As it is, against itself |
