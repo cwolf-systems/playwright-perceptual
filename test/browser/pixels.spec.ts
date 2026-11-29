@@ -53,7 +53,7 @@ test('within counts whole pixels: exactly 90% unchanged passes at 0.9', () => {
   expect(actual).not.toBePerceptuallyNear(expected, { within: 0.91 });
 });
 
-test('a failure reports the full count, and .not stops counting at the allowance', () => {
+test('a failure reports the full count, with and without .not', () => {
   const expected = filled(10, 10, [41, 90, 160, 255]);
   const actual = filled(10, 10, [200, 90, 160, 255]);
   expect(() => {
