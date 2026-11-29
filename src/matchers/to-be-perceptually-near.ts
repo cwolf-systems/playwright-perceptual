@@ -32,14 +32,15 @@ export function createToBePerceptuallyNear(defaults: MatcherDefaults): ToBePerce
       };
     }
 
-    // The verdict needs only to know whether more pixels changed than are allowed, so counting
-    // stops there. Playwright asks for the message only when the assertion fails; it then gets the
-    // full count, which a verdict that stopped early does not have.
+    // With .not, more pixels changed than allowed is the expected outcome: the assertion passes
+    // and no message is asked for, so counting can stop there. Without it, that outcome is a
+    // failure whose message gives the full count, so the comparison runs in full once.
     const comparator = comparatorFor(options);
     const allowed = wholePixels((1 - within) * actual.width * actual.height);
-    const verdict = comparator.compare(expected, actual, allowed);
+    const verdict = comparator.compare(expected, actual, this.isNot ? allowed : undefined);
     const pass = verdict.differing <= allowed;
-    const full = () => (verdict.exceeded ? comparator.compare(expected, actual) : verdict);
+    let complete = verdict.exceeded ? null : verdict;
+    const full = () => (complete ??= comparator.compare(expected, actual));
     const expectation = this.isNot
       ? 'Expected the pixels to differ visibly.'
       : `Expected ${percent(within)} of pixels unchanged.`;
