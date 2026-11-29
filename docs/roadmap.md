@@ -74,8 +74,9 @@ Items 1 and 2 are the same problem: detail too fine for anyone to see, judged pi
 ## Gaps in the benchmark
 
 - **Platforms.** The judge runs in CI on Linux, macOS and Windows and publishes each table. On
-  Linux and Windows a re-run of the same commit rendered every pair with the same bytes, so
-  rendered pairs are enforced there; on macOS four Firefox pairs on the WebGL pages moved, so its
+  Linux and Windows one re-run of the same commit rendered all 154 of the pairs they render with
+  the same bytes, so rendered pairs are enforced there; 30 are not rendered there (the GPU pairs,
+  and Firefox on the WebGL pages); on macOS four Firefox pairs on the WebGL pages moved, so its
   rendered pairs are reported, not enforced. The full comparison of every comparator
   (`npm run bench:accuracy`) still runs on macOS only.
 - **Labels by construction.** Each variant is labelled by how it was made: a change of one colour
@@ -115,8 +116,9 @@ sub-pixel movement. S-CIELAB (Zhang and Wandell, 1997) filters each opponent col
 separately before ΔE; Johnson and Fairchild (2003) pair it with CIEDE2000. FLIP (Andersson et al., 2020) does the same in a perceptual space, with HyAB as the distance, adds a term for edges and
 points, and states viewing conditions as pixels per degree.
 
-The risk is hiding thin lines that matter. Judge it on the one-pixel-line case above, as well as
-on the 2D map pair and the shifted text and maps.
+The risk is hiding thin lines that matter. Judge it on the removed-line pairs and the cases set
+("Cases drawn rather than rendered", above), as well as on the 2D map pair and the shifted text
+and maps.
 
 ### Global sub-pixel registration
 
