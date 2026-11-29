@@ -49,6 +49,26 @@ Node 22.22, Apple M4, milliseconds.
   953 ms with 10%, and 3,289 against 4,754 ms with everything changed. It returns at once for
   identical files, since it compares the encoded bytes first.
 
+## Where the change is (unreleased)
+
+Reporting the largest counted change and the box around the counted pixels adds a few comparisons
+for each counted pixel. Its cost is small against the run-to-run noise of `npm run bench` on a busy
+machine, so it was measured with `bench/speed-ab.mjs`, which times two builds in one process, run by
+run in turn. Builds before (commit `bb69da9`) and after (`d4ecc4e`), compare only, Node 22.22,
+Apple M4, with the machine's load average at 5 to 6 from other work, median of 15 runs of each:
+
+| Size      | Changed | First run: before | after  | after ÷ before | Second run: before | after  | after ÷ before |
+| --------- | ------- | ----------------- | ------ | -------------- | ------------------ | ------ | -------------- |
+| 1280×720  | 10%     | 50.3              | 53.8   | 1.07           | 57.1               | 58.9   | 1.03           |
+| 1280×720  | 100%    | 479.5             | 465.0  | 0.97           | 478.4              | 479.0  | 1.00           |
+| 1920×1080 | 1%      | 21.2              | 21.3   | 1.00           | 21.7               | 21.6   | 1.00           |
+| 1920×1080 | 10%     | 97.3              | 100.1  | 1.03           | 127.0              | 111.9  | 0.88           |
+| 1920×1080 | 100%    | 1043.1            | 1014.6 | 0.97           | 1268.6             | 1151.4 | 0.91           |
+
+The ratios fall on both sides of 1 and move by up to 0.15 between runs: no cost shows above the
+noise. The first run was made with the same timing loop before it was committed as
+`bench/speed-ab.mjs`.
+
 ## Against 0.1.0
 
 `npm run bench` run at 0.1.0 (commit f240bb1) and at this release, one after the other on the same
