@@ -9,6 +9,7 @@ import looksSame from 'looks-same';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import { decodePng, PerceptualComparator } from '../dist/index.js';
+import { changed, scene } from './scenes.mjs';
 
 const encodePng = ({ data, width, height }) => {
   const png = new PNG({ width, height });
@@ -26,36 +27,6 @@ const SIZES = [
 const CHANGES = [0, 0.01, 0.1, 1];
 
 const RUNS = 7;
-
-/** A smooth, deterministic picture: gradients and soft bands, like a rendered page or map. */
-function scene(width, height) {
-  const data = new Uint8Array(width * height * 4);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const i = (y * width + x) * 4;
-      data[i] = (x * 255) / width;
-      data[i + 1] = 128 + 100 * Math.sin(x / 37) * Math.cos(y / 29);
-      data[i + 2] = (y * 255) / height;
-      data[i + 3] = 255;
-    }
-  }
-  return { data, width, height };
-}
-
-/** A copy with a square block covering `fraction` of the image shifted visibly in colour. */
-function changed(image, fraction) {
-  const data = Uint8Array.from(image.data);
-  const side = Math.sqrt(fraction * image.width * image.height);
-  const w = Math.min(image.width, Math.round(fraction === 1 ? image.width : side));
-  const h = Math.min(image.height, Math.round(fraction === 1 ? image.height : side));
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = (y * image.width + x) * 4;
-      data[i] = Math.min(255, data[i] + 40);
-    }
-  }
-  return { data, width: image.width, height: image.height };
-}
 
 async function median(run) {
   const times = [];

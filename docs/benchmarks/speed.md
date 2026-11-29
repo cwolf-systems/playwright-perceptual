@@ -49,6 +49,27 @@ Node 22.22, Apple M4, milliseconds.
   953 ms with 10%, and 3,289 against 4,754 ms with everything changed. It returns at once for
   identical files, since it compares the encoded bytes first.
 
+## Where the change is (unreleased)
+
+Reporting the largest counted change and the box around the counted pixels adds a few comparisons
+for each counted pixel. Its cost is small against the run-to-run noise of `npm run bench` on a busy
+machine, so it was measured with `bench/speed-ab.mjs`, which times two builds in one process, run by
+run in turn. Builds before (commit `bb69da9`) and after (`d4ecc4e`), compare only, Node 22.22,
+Apple M4, with the machine's load average at 5 to 6 from other work, median of 15 runs of each. The
+last column times the before build against itself, which shows how far two equal builds differ:
+
+| Size      | Changed | Run 1: before | after  | after ÷ before | Run 2: before | after | after ÷ before | before ÷ before |
+| --------- | ------- | ------------- | ------ | -------------- | ------------- | ----- | -------------- | --------------- |
+| 1280×720  | 10%     | 57.1          | 58.9   | 1.03           | 54.0          | 57.2  | 1.06           | 1.01            |
+| 1280×720  | 100%    | 478.4         | 479.0  | 1.00           | 449.4         | 444.9 | 0.99           | 1.02            |
+| 1920×1080 | 1%      | 21.7          | 21.6   | 1.00           | 21.7          | 21.6  | 0.99           | 0.96            |
+| 1920×1080 | 10%     | 127.0         | 111.9  | 0.88           | 98.2          | 104.1 | 1.06           | 1.01            |
+| 1920×1080 | 100%    | 1268.6        | 1151.4 | 0.91           | 990.8         | 960.9 | 0.97           | 1.03            |
+
+The ratios fall on both sides of 1, from 0.88 to 1.06, and equal builds differ by up to 4%: no
+cost shows above the noise. The after ÷ before ratios spread over 0.88 to 1.06, so at this load
+a cost of up to about 10% would not show.
+
 ## Against 0.1.0
 
 `npm run bench` run at 0.1.0 (commit f240bb1) and at this release, one after the other on the same

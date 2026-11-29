@@ -13,7 +13,9 @@ import type {
   DeltaEStats,
   DiffedComparison,
   ImageComparator,
+  Peak,
   PerceptualComparison,
+  PixelBox,
 } from './types.js';
 import type { NoiseDetector, RgbaImage } from '../image/types.js';
 import { DiffImage } from './diff-image.js';
@@ -41,11 +43,21 @@ function notes(
   antialiased: number,
   shifted: number,
   exceeded: boolean,
+  peak: Peak | null,
+  bounds: PixelBox | null,
 ): string[] {
   const over = exceeded ? 'Over the pixels read before counting stopped' : 'Over all pixels';
   const lines = [
     `Changed means ΔE00 above ${maxDeltaE}. ${over}: median ${fixed(deltaE.median)}, p95 ${fixed(deltaE.p95)}, p99 ${fixed(deltaE.p99)}, max ${fixed(deltaE.max)}.`,
   ];
+  if (peak && bounds) {
+    const right = bounds.x + bounds.width - 1;
+    const bottom = bounds.y + bounds.height - 1;
+    lines.push(
+      `Largest counted change: ΔE00 ${fixed(peak.deltaE)} at x ${peak.x}, y ${peak.y}. ` +
+        `Counted pixels lie within x ${bounds.x}–${right}, y ${bounds.y}–${bottom}.`,
+    );
+  }
   if (rounded > 0) {
     lines.push(`${rounded} pixels within one level in every channel were not counted.`);
   }
@@ -127,6 +139,14 @@ export class PerceptualComparator implements ImageComparator {
     let rounded = 0;
     let antialiased = 0;
     let shifted = 0;
+    // Where the counted pixels are: the largest difference and the box around them, kept as
+    // numbers so the loop allocates nothing.
+    let peakIndex = -1;
+    let peakDelta = -1;
+    let left = expected.width;
+    let right = -1;
+    let top = -1;
+    let bottom = -1;
 
     // Hot loop: once per pixel.
     for (let index = 0; index < expected.pixels; index++) {
@@ -160,6 +180,15 @@ export class PerceptualComparator implements ImageComparator {
       } else {
         differing++;
         diff?.changed(index);
+        if (delta > peakDelta) {
+          peakDelta = delta;
+          peakIndex = index;
+        }
+        // Pixels are read row by row, so the first counted row is the top and the latest the bottom.
+        if (top < 0) top = y;
+        bottom = y;
+        if (x < left) left = x;
+        if (x > right) right = x;
         // Past the limit the verdict is known, and only a diff image would need the rest.
         if (differing > limit) break;
       }
@@ -173,6 +202,16 @@ export class PerceptualComparator implements ImageComparator {
       p99: histogram.percentile(0.99),
       max: histogram.max,
     };
+    const peak: Peak | null =
+      peakIndex < 0
+        ? null
+        : {
+            x: peakIndex % expected.width,
+            y: Math.floor(peakIndex / expected.width),
+            deltaE: peakDelta,
+          };
+    const bounds: PixelBox | null =
+      peakIndex < 0 ? null : { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
     return {
       width: expected.width,
       height: expected.height,
@@ -181,6 +220,8 @@ export class PerceptualComparator implements ImageComparator {
       antialiased,
       shifted,
       deltaE,
+      peak,
+      bounds,
       exceeded: differing > limit,
       notes: notes(
         this.options.maxDeltaE,
@@ -189,6 +230,8 @@ export class PerceptualComparator implements ImageComparator {
         antialiased,
         shifted,
         differing > limit,
+        peak,
+        bounds,
       ),
     };
   }
