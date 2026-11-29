@@ -13,8 +13,8 @@ the comparison was rejected by those rules, as was issue #2's fix, so neither is
 
 - **Every rate carries its 95% interval** (Wilson), in the accuracy tables and the judge's
   summary (`bench/stats.mjs`, checked against Newcombe's published values). With 15 to 39 pairs
-  in a group of the design and held-out sets, one pair moves a rate by 3 to 7 points; builds judged on the same pairs are
-  compared pair by pair, not by whether their intervals overlap.
+  in a group of the design and held-out sets, one pair moves a rate by 3 to 7 points; builds
+  judged on the same pairs are compared pair by pair, not by whether their intervals overlap.
 - **Should-fail pairs the benchmark lacked**, with frozen labels:
   - a removed line: the chart's grid line, one pixel high, and the map's overlay outline,
     rendered in all three browsers at 1× and 2×;
@@ -56,8 +56,8 @@ the comparison was rejected by those rules, as was issue #2's fix, so neither is
 - **Issue #2** (a faint uniform change beside edges set aside as shifts): a move fitted over each
   window, and larger windows, judged on their own branches. Every setting broke one of the plan's
   rules: those that set aside little lost verdicts, and those that lost none set aside nearly as
-  much as 0.2.0 or more ([design log](docs/design/shift-tolerance.md#issue-2-judged-for-030)). The issue
-  stays open.
+  much as 0.2.0 or more ([design log](docs/design/shift-tolerance.md#issue-2-judged-for-030)).
+  The issue stays open.
 - **Global sub-pixel registration** stopped at the plan's second component check, before any
   verdict was looked at: on should-fail pairs in which nothing moved, such as the text rendering
   cases, it finds moves of 0.02 to 0.06 px that it would then explain away
