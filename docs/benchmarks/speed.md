@@ -67,7 +67,8 @@ last column times the before build against itself, which shows how far two equal
 | 1920×1080 | 100%    | 1268.6        | 1151.4 | 0.91           | 990.8         | 960.9 | 0.97           | 1.03            |
 
 The ratios fall on both sides of 1, from 0.88 to 1.06, and equal builds differ by up to 4%: no
-cost shows above the noise, which at this load would hide a cost of about 5% or less.
+cost shows above the noise. The after ÷ before ratios spread over 0.88 to 1.06, so at this load
+a cost of up to about 10% would not show.
 
 ## Against 0.1.0
 
