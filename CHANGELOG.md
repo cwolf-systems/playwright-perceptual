@@ -10,9 +10,11 @@
   message gives both. Pixels set aside as rounding, anti-aliasing or shifts are not in either.
   When counting stopped at the allowance, both cover the pixels read before it stopped, as the
   ΔE00 statistics do. One box covers all counted pixels, however many separate regions they form.
-- Migration: none needed. `PerceptualComparison.peak` and `.bounds` are optional in the type, so
-  comparisons built by hand, such as test doubles of a custom comparator, still type-check; this
-  package's comparator always sets them. The types `Peak` and `PixelBox` are exported.
+- Migration: no code needs changing. `PerceptualComparison.peak` and `.bounds` are optional in the
+  type, so comparisons built by hand, such as test doubles of a custom comparator, still
+  type-check; this package's comparator always sets them. A test that compares a whole result, or
+  a failure message, exactly will see the new fields and the new line. The types `Peak` and
+  `PixelBox` are exported.
 
 ## 0.3.0 (2026-11-28)
 

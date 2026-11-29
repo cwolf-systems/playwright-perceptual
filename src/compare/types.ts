@@ -56,14 +56,14 @@ export interface DeltaEStats {
   readonly max: number;
 }
 
-/** A pixel and its colour difference. */
+/** A pixel, counted from 0 at the top left, and its colour difference. */
 export interface Peak {
   readonly x: number;
   readonly y: number;
   readonly deltaE: number;
 }
 
-/** A rectangle of pixels: its top-left pixel and its size. */
+/** A rectangle of pixels: its top-left pixel, counted from 0 at the top left, and its size. */
 export interface PixelBox {
   readonly x: number;
   readonly y: number;

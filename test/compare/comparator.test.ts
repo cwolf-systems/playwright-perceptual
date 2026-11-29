@@ -240,6 +240,14 @@ describe('where the counted pixels are', () => {
     expect(none.notes.some((line) => line.startsWith('Largest counted change'))).toBe(false);
   });
 
+  it('leaves out anti-aliased pixels too', () => {
+    const changed = edge(5);
+    setPixel(changed, 8, 8, RED);
+    const result = compareImages(edge(4), changed);
+    expect(result.antialiased).toBeGreaterThan(0);
+    expect(result.bounds).toEqual({ x: 8, y: 8, width: 1, height: 1 });
+  });
+
   it('says where in its notes', () => {
     const changed = solid(6, 6, GREY);
     setPixel(changed, 1, 2, RED);

@@ -30,7 +30,8 @@ It behaves like `toHaveScreenshot`:
   as an image diff, and the message gives the changed pixels, the ΔE00 distribution, where the
   largest counted change is and the box the counted pixels lie in. In the diff image, changes are
   red, anti-aliasing yellow, sub-pixel shifts blue and rounding pale blue. `compareImages` returns
-  the same as `peak` and `bounds`.
+  the same as `peak` and `bounds`, with pixels counted from 0 at the top left and ranges that
+  include both ends.
 - `.not` passes when the screenshot differs from its baseline; it never writes one.
 
 ## Pixels: `toBePerceptuallyNear`
