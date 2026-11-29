@@ -1,6 +1,6 @@
 import { allowedDiffPixels } from '../defaults.js';
 import { decodePng, encodePng } from '../image/png.js';
-import type { Comparison, ImageComparator } from '../compare/types.js';
+import type { Comparison, DiffedComparison, ImageComparator } from '../compare/types.js';
 import type { RgbaImage } from '../image/types.js';
 import type { Tolerance, UpdateMode } from './types.js';
 import {
@@ -40,22 +40,22 @@ interface Pair {
 type Outcome =
   | { readonly situation: 'missing' }
   | { readonly situation: 'matching' }
-  | { readonly situation: 'different'; readonly comparison: Comparison; readonly pair: Pair }
+  | { readonly situation: 'different'; readonly pair: Pair }
   | { readonly situation: 'resized'; readonly baseline: RgbaImage }
   | { readonly situation: 'unstable'; readonly last: Judgement; readonly pair: Pair };
 
 /**
- * Judges a pair against the tolerance. `forVerdict` asks only for the verdict, as while waiting for
- * a stable screenshot, so counting may stop once past the allowance; a failure message is written
- * from a full comparison.
+ * Judges a pair against the tolerance. Only the verdict is asked for, so counting may stop once
+ * past the allowance; a failure's message comes from the full comparison its diff image is painted
+ * from.
  */
-function judgeWith(comparator: ImageComparator, tolerance: Tolerance, forVerdict = false): Judge {
+function judgeWith(comparator: ImageComparator, tolerance: Tolerance): Judge {
   return (expected, actual) => {
     if (expected.width !== actual.width || expected.height !== actual.height) {
       return { kind: 'resized' };
     }
     const allowed = allowedDiffPixels(tolerance, expected.width * expected.height);
-    const comparison = comparator.compare(expected, actual, forVerdict ? allowed : undefined);
+    const comparison = comparator.compare(expected, actual, allowed);
     return { kind: 'compared', comparison, agrees: comparison.differing <= allowed };
   };
 }
@@ -83,16 +83,18 @@ function classify(capture: Capture, stored: Baseline, judge: Judge): Outcome {
       if (judgement.kind === 'resized') return { situation: 'resized', baseline };
       return judgement.agrees
         ? { situation: 'matching' }
-        : {
-            situation: 'different',
-            comparison: judgement.comparison,
-            pair: { expected: baseline, actual: capture.shot.image },
-          };
+        : { situation: 'different', pair: { expected: baseline, actual: capture.shot.image } };
     }
   }
 }
 
-function describe(outcome: Outcome, shot: Shot, request: MatchRequest): string {
+/** `full` is the full comparison of the outcome's pair, for the outcomes that have one. */
+function describe(
+  outcome: Outcome,
+  shot: Shot,
+  request: MatchRequest,
+  full: Comparison | null,
+): string {
   const { store, source } = request;
   switch (outcome.situation) {
     case 'missing':
@@ -100,14 +102,12 @@ function describe(outcome: Outcome, shot: Shot, request: MatchRequest): string {
     case 'matching':
       return 'The screenshot matches its baseline.';
     case 'different':
-      return describeComparison(outcome.comparison);
+      return describeComparison(full!);
     case 'resized':
       return describeSize(outcome.baseline, shot.image);
     case 'unstable': {
       const header = `Screenshots kept changing for ${source.timeoutMs} ms.`;
-      return outcome.last.kind === 'compared'
-        ? `${header}\nThe last two:\n${describeComparison(outcome.last.comparison)}`
-        : header;
+      return full ? `${header}\nThe last two:\n${describeComparison(full)}` : header;
     }
   }
 }
@@ -149,11 +149,7 @@ export async function matchSnapshot(request: MatchRequest): Promise<MatchResult>
         : { kind: 'read', image: decodePng(baselinePng, store.location) };
   const judge = judgeWith(comparator, tolerance);
   log.push(waiting(source.timeoutMs));
-  const capture = await captureStable(
-    source,
-    judgeWith(comparator, tolerance, true),
-    stored.kind === 'read' ? stored.image : null,
-  );
+  const capture = await captureStable(source, judge, stored.kind === 'read' ? stored.image : null);
   log.push(
     `${capture.kind} after ${capture.attempts} screenshot${capture.attempts === 1 ? '' : 's'}`,
   );
@@ -166,11 +162,19 @@ export async function matchSnapshot(request: MatchRequest): Promise<MatchResult>
     log.push(`wrote ${store.location}`);
   }
 
+  // A failure's diff image and its message come from one full comparison: painting the diff
+  // compares every pixel anyway.
   const pair = diffPair(outcome);
+  let diffed: DiffedComparison | null = null;
+  const fullComparison = (): DiffedComparison | null =>
+    pair && (diffed ??= comparator.diff(pair.expected, pair.actual));
   const images: Record<Artifact, () => Buffer | null> = {
     expected: () => (decision.writeBaseline ? capture.shot.png : baselinePng),
     actual: () => capture.shot.png,
-    diff: () => (pair ? encodePng(comparator.diff(pair.expected, pair.actual).diff) : null),
+    diff: () => {
+      const full = fullComparison();
+      return full ? encodePng(full.diff) : null;
+    },
   };
   for (const artifact of decision.record) {
     const png = images[artifact]();
@@ -180,6 +184,6 @@ export async function matchSnapshot(request: MatchRequest): Promise<MatchResult>
   const message =
     decision.pass && decision.writeBaseline
       ? `Updated ${store.location}.`
-      : describe(outcome, capture.shot, request);
+      : describe(outcome, capture.shot, request, fullComparison());
   return { pass: decision.pass, message, wroteBaseline: decision.writeBaseline, log };
 }
