@@ -2,7 +2,7 @@ import { deltaE2000 } from '../color/ciede2000.js';
 import { rgbToLab } from '../color/cielab.js';
 import { ROUNDING_LEVELS, withinLevels } from '../color/rgb.js';
 
-import { ImageSizeError } from '../errors.js';
+import { ImageSizeError, InvalidOptionError } from '../errors.js';
 import { isAntialiasedEitherWay } from '../image/antialiasing.js';
 import { assertRgbaImage, Raster } from '../image/raster.js';
 import { createShiftDetector } from '../image/shift.js';
@@ -105,8 +105,14 @@ export class PerceptualComparator implements ImageComparator {
     const i = slot(expected ^ Math.imul(actual, PAIR_HASH));
     const pair = expected * PAIR_KEY_SHIFT + actual;
     if (this.deltaPairs[i] !== pair) {
+      const delta = this.colorDifference(this.lab(expected), this.lab(actual));
+      // Checked here, once per colour pair: NaN would read as a change with no statistics, and a
+      // negative value as no change at all.
+      if (!(delta >= 0)) {
+        throw new InvalidOptionError('colorDifference', delta, 'a function giving numbers ≥ 0');
+      }
       this.deltaPairs[i] = pair;
-      this.deltas[i] = this.colorDifference(this.lab(expected), this.lab(actual));
+      this.deltas[i] = delta;
     }
     return this.deltas[i]!;
   }
