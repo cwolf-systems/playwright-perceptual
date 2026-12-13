@@ -13,14 +13,13 @@ import type {
   DeltaEStats,
   DiffedComparison,
   ImageComparator,
-  Peak,
   PerceptualComparison,
-  PixelBox,
 } from './types.js';
 import type { NoiseDetector, RgbaImage } from '../image/types.js';
 import { DiffImage } from './diff-image.js';
 import { Histogram } from './histogram.js';
 import { notes, type Findings } from './notes.js';
+import { Tally } from './tally.js';
 
 // 0.01-wide bins keep percentiles to two decimals; sRGB colour differences stay under 128.
 const BIN_WIDTH = 0.01;
@@ -106,19 +105,8 @@ export class PerceptualComparator implements ImageComparator {
     const histogram = new Histogram(BIN_WIDTH, BIN_COUNT);
     const expectedWords = expected.words;
     const actualWords = actual.words;
+    const tally = new Tally();
     let identical = 0;
-    let differing = 0;
-    let rounded = 0;
-    let antialiased = 0;
-    let shifted = 0;
-    // Where the counted pixels are: the largest difference and the box around them, kept as
-    // numbers so the loop allocates nothing.
-    let peakIndex = -1;
-    let peakDelta = -1;
-    let left = expected.width;
-    let right = -1;
-    let top = -1;
-    let bottom = -1;
 
     // Hot loop: once per pixel.
     for (let index = 0; index < expected.pixels; index++) {
@@ -137,32 +125,23 @@ export class PerceptualComparator implements ImageComparator {
       }
       // Rounding alone can pass ΔE00 1 in dark and greyish colours.
       if (this.options.ignoreRounding && withinLevels(a, b, ROUNDING_LEVELS)) {
-        rounded++;
+        tally.rounded++;
         diff?.rounded(index);
         continue;
       }
       const x = index % expected.width;
       const y = (index - x) / expected.width;
       if (this.antialiasing?.(expected, actual, x, y)) {
-        antialiased++;
+        tally.antialiased++;
         diff?.antialiased(index);
       } else if (this.shift?.(expected, actual, x, y)) {
-        shifted++;
+        tally.shifted++;
         diff?.shifted(index);
       } else {
-        differing++;
+        tally.change(x, y, delta);
         diff?.changed(index);
-        if (delta > peakDelta) {
-          peakDelta = delta;
-          peakIndex = index;
-        }
-        // Pixels are read row by row, so the first counted row is the top and the latest the bottom.
-        if (top < 0) top = y;
-        bottom = y;
-        if (x < left) left = x;
-        if (x > right) right = x;
         // Past the limit the verdict is known, and only a diff image would need the rest.
-        if (differing > limit) break;
+        if (tally.differing > limit) break;
       }
     }
     histogram.add(0, identical);
@@ -174,27 +153,17 @@ export class PerceptualComparator implements ImageComparator {
       p99: histogram.percentile(0.99),
       max: histogram.max,
     };
-    const peak: Peak | null =
-      peakIndex < 0
-        ? null
-        : {
-            x: peakIndex % expected.width,
-            y: Math.floor(peakIndex / expected.width),
-            deltaE: peakDelta,
-          };
-    const bounds: PixelBox | null =
-      peakIndex < 0 ? null : { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
     const findings: Findings = {
       width: expected.width,
       height: expected.height,
-      differing,
-      rounded,
-      antialiased,
-      shifted,
+      differing: tally.differing,
+      rounded: tally.rounded,
+      antialiased: tally.antialiased,
+      shifted: tally.shifted,
       deltaE,
-      peak,
-      bounds,
-      exceeded: differing > limit,
+      peak: tally.peak(),
+      bounds: tally.bounds(),
+      exceeded: tally.differing > limit,
     };
     return { ...findings, notes: notes(this.options.maxDeltaE, findings) };
   }
