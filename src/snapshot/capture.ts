@@ -8,6 +8,18 @@ export interface Shot {
   readonly image: RgbaImage;
 }
 
+/** A screenshot, or a baseline, whose PNG is decoded the first time its image is read. */
+export function shotOf(png: Buffer, source: string): Shot {
+  let image: RgbaImage | null = null;
+  return {
+    png,
+    get image() {
+      image ??= decodePng(png, source);
+      return image;
+    },
+  };
+}
+
 /** How one image compares with another under the active tolerance. */
 export type Judgement =
   | { readonly kind: 'resized' }
@@ -43,6 +55,10 @@ const sleep: Wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const agrees = (judgement: Judgement): boolean => judgement.kind === 'compared' && judgement.agrees;
 
+/** Whether a screenshot matches the baseline: the same bytes, or pixels the judge accepts. */
+const matches = (baseline: Shot, shot: Shot, judge: Judge): boolean =>
+  shot.png.equals(baseline.png) || agrees(judge(baseline.image, shot.image));
+
 /** Playwright's error for an action that ran out of time. */
 const isTimeout = (error: unknown): boolean =>
   error instanceof Error && error.name === 'TimeoutError';
@@ -53,7 +69,8 @@ type Unstable = Extract<Capture, { kind: 'unstable' }>;
 /**
  * Captures until two consecutive screenshots agree, mirroring `toHaveScreenshot`: the first
  * capture is accepted at once if it already matches the baseline, which skips the second capture
- * on the common, passing path.
+ * on the common, passing path. A first capture whose PNG bytes are the baseline's matches without
+ * either being decoded or compared.
  *
  * Screenshots that are still changing at the deadline are reported as unstable, with the last
  * two: no screenshot is started with no time left, and one that runs out of time is not taken
@@ -62,7 +79,7 @@ type Unstable = Extract<Capture, { kind: 'unstable' }>;
 export async function captureStable(
   source: ScreenshotSource,
   judge: Judge,
-  baseline: RgbaImage | null,
+  baseline: Shot | null,
   wait: Wait = sleep,
   now: Clock = Date.now,
 ): Promise<Capture> {
@@ -79,9 +96,9 @@ export async function captureStable(
       if (unstable !== null && isTimeout(error) && remaining() === 0) return unstable;
       throw error;
     }
-    const shot: Shot = { png, image: decodePng(png, 'screenshot') };
+    const shot = shotOf(png, 'screenshot');
     if (previous === null) {
-      if (baseline !== null && agrees(judge(baseline, shot.image))) {
+      if (baseline !== null && matches(baseline, shot, judge)) {
         return { kind: 'matched', shot, attempts };
       }
     } else {

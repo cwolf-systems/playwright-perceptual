@@ -17,10 +17,19 @@
   written directly rather than through two arrays per pixel. Painting the diff image of an
   unchanged 1920×1080 screenshot took about 60 ms and now takes about 18 ms, measured with
   `bench/speed.mjs` on a busy machine (load average 6 to 7). The image is the same, byte for byte.
-- A custom `ImageComparator` sees `compare` called with a limit for every screenshot verdict, and a
+- A custom `ImageComparator` sees `compare` called with a limit for every screenshot verdict,
+  except a first screenshot whose bytes are its baseline's, which isn't compared at all; and a
   failing screenshot's message comes from its `diff`, which the interface describes as `compare`
   plus the painted image; a `diff` whose count or notes differ from `compare`'s now shows in the
   message.
+
+- **A screenshot whose PNG bytes are its baseline's passes without being decoded or compared.**
+  When the same browser renders the same page, Playwright's screenshot is usually byte for byte
+  the baseline, and the assertion's cost was almost all PNG decoding: about 107 ms of a 1920×1080
+  pass, now 0.1 ms (`bench/speed-pass.mjs`). The baseline is decoded only when a screenshot
+  differs from it in its bytes. Two consequences: a custom `ImageComparator` is not called for a
+  byte-identical screenshot, and an unreadable baseline throws `PngDecodeError` after the first
+  screenshot rather than before it.
 
 ### Added
 
