@@ -20,8 +20,9 @@ src/
   matchers/     the two matchers, their defaults and the factory that builds them
 ```
 
-Each folder keeps its shared types in its own `types.ts`, and `index.ts` re-exports the public
-ones; there are no other barrels. The snapshot workflow's ports, `ScreenshotSource` and
+Each folder keeps its shared types in its own `types.ts`. `core.ts` and `index.ts` name every
+public export, grouped by layer, so a type is public only once it is listed there; there are no
+other barrels. The snapshot workflow's ports, `ScreenshotSource` and
 `SnapshotStore`, are in `snapshot/ports.ts`: the file store implements them, and the workflow and
 its policy import only them. Imports point up the list, from `matchers/` down to `color/`.
 `color/` knows nothing of images, `compare/` nothing of Playwright, and `snapshot/` only sees an
