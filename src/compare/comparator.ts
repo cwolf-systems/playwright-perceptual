@@ -70,7 +70,7 @@ export class PerceptualComparator implements ImageComparator {
   private readonly antialiasing: NoiseDetector | null;
   /** Makes the shift detector for one comparison: the default one keeps a tile cache per run. */
   private readonly shiftDetector: (() => NoiseDetector) | null;
-  private readonly labColours = new Int32Array(1 << CACHE_BITS).fill(-1);
+  private readonly labColors = new Int32Array(1 << CACHE_BITS).fill(-1);
   private readonly labs = new Array<Lab | null>(1 << CACHE_BITS).fill(null);
   private readonly deltaPairs = new Float64Array(1 << CACHE_BITS).fill(-1);
   private readonly deltas = new Float64Array(1 << CACHE_BITS);
@@ -98,8 +98,8 @@ export class PerceptualComparator implements ImageComparator {
 
   private lab(rgb: number): Lab {
     const i = slot(rgb);
-    if (this.labColours[i] !== rgb) {
-      this.labColours[i] = rgb;
+    if (this.labColors[i] !== rgb) {
+      this.labColors[i] = rgb;
       this.labs[i] = rgbToLab(rgb);
     }
     return this.labs[i]!;

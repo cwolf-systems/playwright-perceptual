@@ -1,6 +1,5 @@
 import { blue, green, red, ROUNDING_LEVELS, withinLevels } from '../color/rgb.js';
 import type { Pixels } from './types.js';
-import { onEdge } from './raster.js';
 
 // Anti-aliasing detection after Vyšniauskas (2009), "Anti-aliased Pixel and Intensity Slope
 // Detector": a pixel on a slope between a darker and a brighter neighbour, one of which sits in a
@@ -16,6 +15,10 @@ const brightness = (rgb: number): number => 299 * red(rgb) + 587 * green(rgb) + 
 /** Neighbours of the same colour beyond which an area counts as flat. */
 const FLAT_NEIGHBOURS = 2;
 
+/** Whether (x, y) is on the outermost row or column of `pixels`. */
+export const onEdge = (pixels: Pixels, x: number, y: number): boolean =>
+  x === 0 || y === 0 || x === pixels.width - 1 || y === pixels.height - 1;
+
 /** An edge pixel counts one of its missing neighbours as the same colour. */
 const edgeAllowance = (pixels: Pixels, x: number, y: number): number =>
   onEdge(pixels, x, y) ? 1 : 0;
@@ -25,8 +28,9 @@ function inFlatArea(pixels: Pixels, x: number, y: number): boolean {
   let same = edgeAllowance(pixels, x, y);
   for (let ny = Math.max(0, y - 1); ny <= Math.min(pixels.height - 1, y + 1); ny++) {
     for (let nx = Math.max(0, x - 1); nx <= Math.min(pixels.width - 1, x + 1); nx++) {
-      if ((nx !== x || ny !== y) && pixels.rgbAt(nx, ny) === own && ++same > FLAT_NEIGHBOURS) {
-        return true;
+      if ((nx !== x || ny !== y) && pixels.rgbAt(nx, ny) === own) {
+        same++;
+        if (same > FLAT_NEIGHBOURS) return true;
       }
     }
   }
@@ -64,12 +68,19 @@ export function isAntialiased(image: Pixels, other: Pixels, x: number, y: number
   }
   if (darkest === 0 || brightest === 0) return false;
 
-  // Whether the neighbour kept its colour is checked first: it is the cheapest test.
-  const flatInBoth = (nx: number, ny: number) =>
-    withinLevels(image.rgbAt(nx, ny), other.rgbAt(nx, ny), ROUNDING_LEVELS) &&
-    inFlatArea(image, nx, ny) &&
-    inFlatArea(other, nx, ny);
-  return flatInBoth(darkX, darkY) || flatInBoth(brightX, brightY);
+  return flatInBoth(image, other, darkX, darkY) || flatInBoth(image, other, brightX, brightY);
+}
+
+/**
+ * Whether neighbour (x, y) kept its colour, give or take rounding, and sits in a flat area in both
+ * images. Whether it kept its colour is checked first: it is the cheapest test.
+ */
+function flatInBoth(image: Pixels, other: Pixels, x: number, y: number): boolean {
+  return (
+    withinLevels(image.rgbAt(x, y), other.rgbAt(x, y), ROUNDING_LEVELS) &&
+    inFlatArea(image, x, y) &&
+    inFlatArea(other, x, y)
+  );
 }
 
 /**

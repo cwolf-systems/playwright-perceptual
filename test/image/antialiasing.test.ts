@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isAntialiased } from '../../src/image/antialiasing.js';
-import { onEdge, Raster } from '../../src/image/raster.js';
+import { isAntialiased, onEdge } from '../../src/image/antialiasing.js';
+import { Raster } from '../../src/image/raster.js';
 import type { RgbaImage } from '../../src/image/types.js';
 import { setPixel, solid } from '../helpers.js';
 
