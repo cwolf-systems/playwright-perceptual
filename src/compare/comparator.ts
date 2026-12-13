@@ -5,7 +5,7 @@ import { ROUNDING_LEVELS, withinLevels } from '../color/rgb.js';
 import { ImageSizeError } from '../errors.js';
 import { isAntialiasedEitherWay } from '../image/antialiasing.js';
 import { assertRgbaImage, Raster } from '../image/raster.js';
-import { isShifted } from '../image/shift.js';
+import { createShiftDetector } from '../image/shift.js';
 import type { ColorDifference, Lab } from '../color/types.js';
 import type {
   ComparatorParts,
@@ -35,12 +35,37 @@ const PAIR_HASH = 0x85ebca6b;
 const PAIR_KEY_SHIFT = 2 ** 24;
 const slot = (key: number): number => Math.imul(key, HASH) >>> (32 - CACHE_BITS);
 
+/** A detector asked both ways round: expected against actual, then actual against expected. */
+const bothWays =
+  (detector: NoiseDetector): NoiseDetector =>
+  (image, other, x, y) =>
+    detector(image, other, x, y) || detector(other, image, x, y);
+
+/**
+ * The anti-aliasing detector for a part: the default when it is left out, none when it is null.
+ * The default asks both ways round in one pass, sharing the check that a neighbour kept its
+ * colour; a detector passed in is asked each way.
+ */
+function antialiasingFor(part: NoiseDetector | null | undefined): NoiseDetector | null {
+  if (part === undefined) return isAntialiasedEitherWay;
+  if (part === null) return null;
+  return bothWays(part);
+}
+
+/** What makes the shift detector for a comparison: a fresh default one, the part, or none. */
+function shiftDetectorFor(part: NoiseDetector | null | undefined): (() => NoiseDetector) | null {
+  if (part === undefined) return createShiftDetector;
+  if (part === null) return null;
+  return () => part;
+}
+
 /** Compares images pixel by pixel by perceived colour difference. */
 export class PerceptualComparator implements ImageComparator {
   private readonly options: ResolvedCompareOptions;
   private readonly colorDifference: ColorDifference;
   private readonly antialiasing: NoiseDetector | null;
-  private readonly shift: NoiseDetector | null;
+  /** Makes the shift detector for one comparison: the default one keeps a tile cache per run. */
+  private readonly shiftDetector: (() => NoiseDetector) | null;
   private readonly labColours = new Int32Array(1 << CACHE_BITS).fill(-1);
   private readonly labs = new Array<Lab | null>(1 << CACHE_BITS).fill(null);
   private readonly deltaPairs = new Float64Array(1 << CACHE_BITS).fill(-1);
@@ -49,16 +74,10 @@ export class PerceptualComparator implements ImageComparator {
   constructor(options: CompareOptions = {}, parts: ComparatorParts = {}) {
     this.options = resolveCompareOptions(options, { shiftDetector: parts.shift !== null });
     this.colorDifference = parts.colorDifference ?? deltaE2000;
-    // Anti-aliasing is asked both ways round. The default asks once for both, sharing the check
-    // that a neighbour kept its colour; a detector passed in is asked each way.
-    const custom = parts.antialiasing;
-    const antialiasing: NoiseDetector | null =
-      custom === undefined
-        ? isAntialiasedEitherWay
-        : custom && ((a, b, x, y) => custom(a, b, x, y) || custom(b, a, x, y));
-    const shift = parts.shift === undefined ? isShifted : parts.shift;
-    this.antialiasing = this.options.ignoreAntialiasing ? antialiasing : null;
-    this.shift = this.options.ignoreShifts ? shift : null;
+    this.antialiasing = this.options.ignoreAntialiasing
+      ? antialiasingFor(parts.antialiasing)
+      : null;
+    this.shiftDetector = this.options.ignoreShifts ? shiftDetectorFor(parts.shift) : null;
   }
 
   compare(expected: RgbaImage, actual: RgbaImage, limit = Infinity): PerceptualComparison {
@@ -106,6 +125,7 @@ export class PerceptualComparator implements ImageComparator {
     const histogram = new Histogram(BIN_WIDTH, BIN_COUNT);
     const expectedWords = expected.words;
     const actualWords = actual.words;
+    const shift = this.shiftDetector?.() ?? null;
     const tally = new Tally();
     let identical = 0;
 
@@ -135,7 +155,7 @@ export class PerceptualComparator implements ImageComparator {
       if (this.antialiasing?.(expected, actual, x, y)) {
         tally.antialiased++;
         diff?.antialiased(index);
-      } else if (this.shift?.(expected, actual, x, y)) {
+      } else if (shift?.(expected, actual, x, y)) {
         tally.shifted++;
         diff?.shifted(index);
       } else {

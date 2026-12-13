@@ -73,9 +73,15 @@ const shift: NoiseDetector = (image, other, x, y) => y >= 40 && isShifted(image,
 const comparator = new PerceptualComparator({}, { shift });
 ```
 
-`isShifted` keeps a summed-area table of the tiles it has read for each `Pixels` object, so an
-image must not change while it is being judged; the comparator passes new ones for each
-comparison.
+`isShifted` keeps a summed-area table of the tiles it has read for each `Pixels` object, in a
+cache shared by every call, so an image must not change between calls. `createShiftDetector()`
+returns a detector with a cache of its own, as the comparator makes for each comparison: make one
+per pair of images, and its tiles go with it.
+
+```ts
+const shift = createShiftDetector();
+const toolbarAligned: NoiseDetector = (image, other, x, y) => y >= 40 && shift(image, other, x, y);
+```
 
 ## Other storage
 
