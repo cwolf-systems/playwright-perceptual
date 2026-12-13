@@ -224,17 +224,19 @@ describe('where the counted pixels are', () => {
     setPixel(changed, 9, 4, PINK);
     const result = compareImages(solid(20, 10, GREY), changed);
     expect(result.differing).toBe(3);
-    expect(result.peak).toEqual({ x: 15, y: 7, deltaE: result.deltaE.max });
-    expect(result.bounds).toEqual({ x: 3, y: 2, width: 13, height: 6 });
+    expect(result.where).toEqual({
+      peak: { x: 15, y: 7, deltaE: result.deltaE.max },
+      bounds: { x: 3, y: 2, width: 13, height: 6 },
+    });
   });
 
   it('takes the first pixel in reading order when two differ equally', () => {
     const changed = solid(8, 8, GREY);
     setPixel(changed, 6, 1, RED);
     setPixel(changed, 2, 5, RED);
-    const { peak, bounds } = compareImages(solid(8, 8, GREY), changed);
-    expect(peak).toMatchObject({ x: 6, y: 1 });
-    expect(bounds).toEqual({ x: 2, y: 1, width: 5, height: 5 });
+    const { where } = compareImages(solid(8, 8, GREY), changed);
+    expect(where?.peak).toMatchObject({ x: 6, y: 1 });
+    expect(where?.bounds).toEqual({ x: 2, y: 1, width: 5, height: 5 });
   });
 
   it('leaves out pixels set aside, and reports nothing where nothing counted', () => {
@@ -245,10 +247,9 @@ describe('where the counted pixels are', () => {
     const expected = solid(10, 4, [69, 123, 136, 255]);
     const result = compareImages(expected, changed, { maxDeltaE: 0 });
     expect(result.rounded).toBe(1);
-    expect(result.bounds).toEqual({ x: 8, y: 3, width: 1, height: 1 });
+    expect(result.where?.bounds).toEqual({ x: 8, y: 3, width: 1, height: 1 });
     const none = compareImages(expected, expected);
-    expect(none.peak).toBeNull();
-    expect(none.bounds).toBeNull();
+    expect(none.where).toBeNull();
     expect(none.notes.some((line) => line.startsWith('Largest counted change'))).toBe(false);
   });
 
@@ -257,7 +258,7 @@ describe('where the counted pixels are', () => {
     setPixel(changed, 8, 8, RED);
     const result = compareImages(edge(4), changed);
     expect(result.antialiased).toBeGreaterThan(0);
-    expect(result.bounds).toEqual({ x: 8, y: 8, width: 1, height: 1 });
+    expect(result.where?.bounds).toEqual({ x: 8, y: 8, width: 1, height: 1 });
   });
 
   it('says where in its notes', () => {
@@ -275,17 +276,17 @@ describe('where the counted pixels are', () => {
     const changed = solid(4, 4, RED);
     const stopped = new PerceptualComparator().compare(solid(4, 4, GREY), changed, 2);
     expect(stopped.count).toEqual({ kind: 'stopped' });
-    expect(stopped.bounds).toEqual({ x: 0, y: 0, width: 3, height: 1 });
-    expect(stopped.peak).toMatchObject({ x: 0, y: 0 });
+    expect(stopped.where?.bounds).toEqual({ x: 0, y: 0, width: 3, height: 1 });
+    expect(stopped.where?.peak).toMatchObject({ x: 0, y: 0 });
   });
 
   it('reports the same from a diff as from a comparison', () => {
     const changed = solid(5, 5, GREY);
     setPixel(changed, 2, 3, RED);
     const comparator = new PerceptualComparator();
-    const { peak, bounds } = comparator.diff(solid(5, 5, GREY), changed);
-    expect({ peak, bounds }).toEqual({
-      peak: comparator.compare(solid(5, 5, GREY), changed).peak,
+    const { where } = comparator.diff(solid(5, 5, GREY), changed);
+    expect(where).toEqual({
+      peak: comparator.compare(solid(5, 5, GREY), changed).where?.peak,
       bounds: { x: 2, y: 3, width: 1, height: 1 },
     });
   });

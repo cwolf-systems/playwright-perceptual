@@ -9,13 +9,14 @@ export type Findings = Required<Omit<PerceptualComparison, 'notes'>>;
 
 /** Lines for a failure message after the count: ΔE00 statistics, where, and what was set aside. */
 export function notes(maxDeltaE: number, findings: Findings): string[] {
-  const { deltaE, rounded, antialiased, shifted, count, peak, bounds } = findings;
+  const { deltaE, rounded, antialiased, shifted, count, where } = findings;
   const over =
     count.kind === 'stopped' ? 'Over the pixels read before counting stopped' : 'Over all pixels';
   const lines = [
     `Changed means ΔE00 above ${maxDeltaE}. ${over}: median ${fixed(deltaE.median)}, p95 ${fixed(deltaE.p95)}, p99 ${fixed(deltaE.p99)}, max ${fixed(deltaE.max)}.`,
   ];
-  if (peak && bounds) {
+  if (where) {
+    const { peak, bounds } = where;
     const right = bounds.x + bounds.width - 1;
     const bottom = bounds.y + bounds.height - 1;
     lines.push(
