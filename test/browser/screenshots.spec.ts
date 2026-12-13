@@ -64,3 +64,18 @@ test('suites set defaults, and an assertion can bring its own comparator', async
   await expect(page).toMatchPerceptually('gradient-tolerant', { comparator: counting });
   expect(calls).toBeGreaterThan(0);
 });
+
+test('a page that never settles fails as unstable, with the last two screenshots', async ({
+  page,
+}, testInfo) => {
+  // A colour that changes every few milliseconds, from script: disabling animations doesn't stop it.
+  await page.setContent(
+    '<body style="margin: 0"><div id="box" style="width: 320px; height: 200px"></div><script>' +
+      'setInterval(() => { box.style.background = `rgb(${Math.floor(performance.now() / 4) % 256}, 0, 0)`; }, 4);' +
+      '</script></body>',
+  );
+  await saveBaseline(page, testInfo, 'never-settles');
+  await expect(async () => {
+    await expect(page).toMatchPerceptually('never-settles', { timeout: 1_500 });
+  }).rejects.toThrow(/Screenshots kept changing for 1500 ms\.\nThe last two:\n/);
+});
