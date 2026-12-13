@@ -7,7 +7,8 @@ TypeScript, one runtime dependency (pngjs), Playwright as a peer.
 
 ```
 src/
-  index.ts      the only entry point, and the public API
+  index.ts      the main entry point and the public API: everything in core.ts, and the matchers
+  core.ts       the "./core" entry point: everything but the matchers, never loading Playwright
   errors.ts     PerceptualError and one subclass per failure
 
   color/        packed RGB, sRGB to CIELAB, CIEDE2000

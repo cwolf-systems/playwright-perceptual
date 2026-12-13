@@ -51,6 +51,12 @@
   makes one for each comparison, so its tiles go when the comparison does. Verdicts are
   unchanged.
 
+- **`@cwolf-systems/playwright-perceptual/core`**, an entry point with everything but the
+  matchers. The main entry loads `@playwright/test` as soon as it is imported, since the screenshot
+  matcher needs it; `./core` never does, so `compareImages`, `deltaE2000`, `matchSnapshot` and the
+  rest can be used from another test runner or a script without Playwright installed. The main
+  entry exports the same as before.
+
 ### Changed
 
 - **The matchers check their options once, at the start of each assertion**, and refuse two
