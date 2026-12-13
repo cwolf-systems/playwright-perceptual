@@ -46,7 +46,6 @@
   failing screenshot's message comes from its `diff`, which the interface describes as `compare`
   plus the painted image; a `diff` whose count or notes differ from `compare`'s now shows in the
   message.
-
 - **A screenshot whose PNG bytes are its baseline's passes without being decoded or compared.**
   When the same browser renders the same page, Playwright's screenshot is usually byte for byte
   the baseline, and the assertion's cost was almost all PNG decoding: about 107 ms of a 1920×1080
@@ -54,6 +53,10 @@
   differs from it in its bytes. Two consequences: a custom `ImageComparator` is not called for a
   byte-identical screenshot, and an unreadable baseline throws `PngDecodeError` after the first
   screenshot rather than before it.
+- **A failing screenshot's diff image is encoded about three times faster**, for a few per cent
+  more bytes: it is written with one PNG row filter (Paeth) instead of pngjs's default of trying
+  all five on every row. A 1920×1080 diff image of a 10% change encodes in 29.9 ms rather than
+  87.7 ms, at 196,195 bytes rather than 191,164 (+2.6%).
 
 ### Added
 
