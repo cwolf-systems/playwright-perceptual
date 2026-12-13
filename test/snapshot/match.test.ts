@@ -131,6 +131,27 @@ describe('matchSnapshot', () => {
     );
   });
 
+  it('judges each pair of screenshots once, even when they never settle', async () => {
+    let n = 0;
+    let compares = 0;
+    const comparator = new (class extends PerceptualComparator {
+      override compare(...images: Parameters<PerceptualComparator['compare']>) {
+        compares++;
+        return super.compare(...images);
+      }
+    })();
+    const result = await matchSnapshot({
+      source: { capture: () => Promise.resolve(n++ % 2 === 0 ? RED : GREY), timeoutMs: 20 },
+      store: new MemoryStore(GREY),
+      comparator,
+      tolerance: {},
+      mode: 'default',
+    });
+    // The first screenshot against the baseline, then each against the one before.
+    expect(result.log).toContain(`unstable after ${n} screenshots`);
+    expect(compares).toBe(n);
+  });
+
   it('stops counting past the allowance, and reports the full count from the diff', async () => {
     const limits: (number | undefined)[] = [];
     const comparator = new (class extends PerceptualComparator {
