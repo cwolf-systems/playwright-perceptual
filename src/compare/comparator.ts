@@ -196,8 +196,7 @@ export class PerceptualComparator implements ImageComparator {
       antialiased: tally.antialiased,
       shifted: tally.shifted,
       deltaE,
-      peak: tally.peak(),
-      bounds: tally.bounds(),
+      where: tally.where(),
       count: tally.differing > limit ? STOPPED : COMPLETE,
     };
     return { ...findings, notes: notes(this.options.maxDeltaE, findings) };

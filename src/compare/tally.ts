@@ -1,4 +1,4 @@
-import type { Peak, PixelBox } from './types.js';
+import type { ChangeLocation } from './types.js';
 
 /**
  * What a comparison counts past the threshold, and where its counted pixels are: the largest
@@ -36,19 +36,20 @@ export class Tally {
     if (x > this.right) this.right = x;
   }
 
-  /** The counted pixel with the largest difference, the first on a tie; null when none counted. */
-  peak(): Peak | null {
-    return this.peakX < 0 ? null : { x: this.peakX, y: this.peakY, deltaE: this.peakDelta };
-  }
-
-  /** The smallest box holding every counted pixel; null when none counted. */
-  bounds(): PixelBox | null {
+  /**
+   * The counted pixel with the largest difference, the first on a tie, and the smallest box holding
+   * every counted pixel; null when none counted.
+   */
+  where(): ChangeLocation | null {
     if (this.peakX < 0) return null;
     return {
-      x: this.left,
-      y: this.top,
-      width: this.right - this.left + 1,
-      height: this.bottom - this.top + 1,
+      peak: { x: this.peakX, y: this.peakY, deltaE: this.peakDelta },
+      bounds: {
+        x: this.left,
+        y: this.top,
+        width: this.right - this.left + 1,
+        height: this.bottom - this.top + 1,
+      },
     };
   }
 }

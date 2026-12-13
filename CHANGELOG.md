@@ -12,6 +12,12 @@
   Messages are unchanged.
 - Migration: a custom comparator that set `exceeded: true` sets `count: { kind: 'stopped' }`.
   Code that read `exceeded` reads `count?.kind === 'stopped'`.
+- **`PerceptualComparison.rounded` is required**, as `where` and `count` are: this package's
+  comparator always sets them. It was optional so that hand-built comparisons from before 0.2.0
+  type-checked.
+- Migration: a hand-built `PerceptualComparison`, such as a test double, sets `rounded`, `where`
+  and `count`; a test double of a custom comparator can be typed as `Comparison`, which needs
+  none of them.
 
 ### Faster
 
@@ -44,17 +50,14 @@
 
 ### Added
 
-- **Where the change is.** A comparison reports `peak`, the counted pixel with the largest ΔE00
-  (`{ x, y, deltaE }`, the first in reading order on a tie), and `bounds`, the smallest box holding
-  every counted pixel (`{ x, y, width, height }`); both are null when nothing counted. The failure
-  message gives both. Pixels set aside as rounding, anti-aliasing or shifts are not in either.
-  When counting stopped at the allowance, both cover the pixels read before it stopped, as the
-  ΔE00 statistics do. One box covers all counted pixels, however many separate regions they form.
-- Migration: no code needs changing. `PerceptualComparison.peak` and `.bounds` are optional in the
-  type, so comparisons built by hand, such as test doubles of a custom comparator, still
-  type-check; this package's comparator always sets them. A test that compares a whole result, or
-  a failure message, exactly will see the new fields and the new line. The types `Peak` and
-  `PixelBox` are exported.
+- **Where the change is.** A comparison reports `where`: `peak`, the counted pixel with the largest
+  ΔE00 (`{ x, y, deltaE }`, the first in reading order on a tie), and `bounds`, the smallest box
+  holding every counted pixel (`{ x, y, width, height }`); `where` is null when nothing counted.
+  The failure message gives both. Pixels set aside as rounding, anti-aliasing or shifts are not in
+  either. When counting stopped at the allowance, both cover the pixels read before it stopped, as
+  the ΔE00 statistics do. One box covers all counted pixels, however many separate regions they
+  form. The types `ChangeLocation`, `Peak` and `PixelBox` are exported. A test that compares a
+  whole result, or a failure message, exactly will see the new field and the new line.
 
 - **`createShiftDetector()`** returns a shift detector, as `isShifted` judges, with a tile cache
   of its own. `isShifted` keeps one cache shared by every call, so a `Pixels` object that changes

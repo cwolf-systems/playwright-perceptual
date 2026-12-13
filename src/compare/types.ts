@@ -80,25 +80,26 @@ export interface PerceptualComparison extends Comparison {
   readonly count: PixelCount;
   /** Pixels past `maxDeltaE`, excluding rounding, anti-aliasing and shifts. */
   readonly differing: number;
-  /**
-   * Pixels past `maxDeltaE` skipped as rounding: no channel differs by more than one level. Always
-   * set by this package's comparator; optional so that comparisons built by hand before 0.2.0, such
-   * as test doubles of a custom comparator, still type-check.
-   */
-  readonly rounded?: number;
+  /** Pixels past `maxDeltaE` skipped as rounding: no channel differs by more than one level. */
+  readonly rounded: number;
   /** Pixels past `maxDeltaE` skipped as anti-aliasing. */
   readonly antialiased: number;
   /** Pixels past `maxDeltaE` skipped as sub-pixel shifts. */
   readonly shifted: number;
   readonly deltaE: DeltaEStats;
   /**
-   * The counted pixel with the largest ΔE00, the first in reading order on a tie; null when none
-   * counted. When counting stopped at a limit, over the pixels read before it stopped. Always set
-   * by this package's comparator; optional so that comparisons built by hand still type-check.
+   * Where the counted pixels are; null when none counted. When counting stopped at a limit, over
+   * the pixels read before it stopped.
    */
-  readonly peak?: Peak | null;
-  /** The smallest box holding every counted pixel, null when none counted; as `peak`, otherwise. */
-  readonly bounds?: PixelBox | null;
+  readonly where: ChangeLocation | null;
+}
+
+/** Where a comparison's counted pixels are. */
+export interface ChangeLocation {
+  /** The counted pixel with the largest ΔE00, the first in reading order on a tie. */
+  readonly peak: Peak;
+  /** The smallest box holding every counted pixel. */
+  readonly bounds: PixelBox;
 }
 
 /** The replaceable parts of the perceptual comparator. `null` turns a detector off. */
