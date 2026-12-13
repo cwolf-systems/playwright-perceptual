@@ -2,7 +2,7 @@ import { decodePng, encodePng } from '../image/png.js';
 import type { Comparison, DiffedComparison, ImageComparator } from '../compare/types.js';
 import type { RgbaImage } from '../image/types.js';
 import type { Tolerance, UpdateMode } from './types.js';
-import { captureStable, type Capture, type Judge, type Shot } from './capture.js';
+import { captureStable, shotOf, type Capture, type Judge, type Shot } from './capture.js';
 import { decide } from './policy.js';
 import type { Artifact, ScreenshotSource, SnapshotStore } from './ports.js';
 import { describeComparison, describeSize } from '../compare/notes.js';
@@ -55,7 +55,7 @@ type Outcome =
 type Baseline =
   | { readonly kind: 'absent' }
   | { readonly kind: 'unread' }
-  | { readonly kind: 'read'; readonly image: RgbaImage };
+  | { readonly kind: 'read'; readonly baseline: Shot };
 
 function classify(capture: Capture, stored: Baseline, judge: Judge): Outcome {
   switch (capture.kind) {
@@ -73,7 +73,7 @@ function classify(capture: Capture, stored: Baseline, judge: Judge): Outcome {
       if (stored.kind === 'absent') return { situation: 'missing' };
       // Only 'all' leaves a baseline unread, and it replaces the baseline whatever it holds.
       if (stored.kind === 'unread') return { situation: 'matching' };
-      const baseline = stored.image;
+      const baseline = stored.baseline.image;
       const judgement = judge(baseline, capture.shot.image);
       if (judgement.kind === 'resized') return { situation: 'resized', baseline };
       return judgement.agrees
@@ -162,16 +162,21 @@ export async function matchSnapshot(request: MatchRequest): Promise<MatchResult>
     };
   }
 
-  // Updating everything replaces the baseline whatever it holds, even an unreadable file.
+  // Updating everything replaces the baseline whatever it holds, even an unreadable file. A
+  // baseline that is read is decoded only if a screenshot isn't byte for byte the same.
   const stored: Baseline =
     baselinePng === null
       ? { kind: 'absent' }
       : mode === 'all'
         ? { kind: 'unread' }
-        : { kind: 'read', image: decodePng(baselinePng, store.location) };
+        : { kind: 'read', baseline: shotOf(baselinePng, store.location) };
   const judge = judgeWith(comparator, tolerance);
   log.push(waiting(source.timeoutMs));
-  const capture = await captureStable(source, judge, stored.kind === 'read' ? stored.image : null);
+  const capture = await captureStable(
+    source,
+    judge,
+    stored.kind === 'read' ? stored.baseline : null,
+  );
   log.push(
     `${capture.kind} after ${capture.attempts} screenshot${capture.attempts === 1 ? '' : 's'}`,
   );

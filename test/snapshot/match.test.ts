@@ -1,5 +1,7 @@
+import { PNG } from 'pngjs';
 import { describe, expect, it } from 'vitest';
 import { PerceptualComparator } from '../../src/compare/comparator.js';
+import { PngDecodeError } from '../../src/errors.js';
 import { encodePng } from '../../src/image/png.js';
 import { matchSnapshot } from '../../src/snapshot/match.js';
 import type { Tolerance, UpdateMode } from '../../src/snapshot/types.js';
@@ -209,6 +211,54 @@ describe('matchSnapshot', () => {
     const result = await run(store, 'all', [RED, RED]);
     expect(result).toMatchObject({ pass: true, wroteBaseline: true });
     expect(store.baseline).toEqual(RED);
+  });
+
+  it('matches a screenshot byte for byte its baseline without decoding or comparing', async () => {
+    let compares = 0;
+    const comparator = new PerceptualComparator();
+    const compare = comparator.compare.bind(comparator);
+    comparator.compare = (...images) => {
+      compares++;
+      return compare(...images);
+    };
+    const result = await matchSnapshot({
+      source: screens(Buffer.from(GREY)),
+      store: new MemoryStore(GREY),
+      comparator,
+      tolerance: {},
+      mode: 'default',
+    });
+    expect(result).toMatchObject({ pass: true, message: 'The screenshot matches its baseline.' });
+    expect(compares).toBe(0);
+  });
+
+  it('compares a screenshot with the same pixels in other bytes', async () => {
+    const png = new PNG({ width: 4, height: 4 });
+    png.data = Buffer.from(solid(4, 4, [128, 128, 128, 255]).data);
+    const reencoded = PNG.sync.write(png, { filterType: 1 });
+    expect(reencoded.equals(GREY)).toBe(false);
+    let compares = 0;
+    const comparator = new PerceptualComparator();
+    const compare = comparator.compare.bind(comparator);
+    comparator.compare = (...images) => {
+      compares++;
+      return compare(...images);
+    };
+    const result = await matchSnapshot({
+      source: screens(reencoded),
+      store: new MemoryStore(GREY),
+      comparator,
+      tolerance: {},
+      mode: 'default',
+    });
+    expect(result.pass).toBe(true);
+    expect(compares).toBe(1);
+  });
+
+  it('reports an unreadable baseline once a screenshot is compared with it', async () => {
+    await expect(run(new MemoryStore(Buffer.from('not a png')), 'default', [GREY])).rejects.toThrow(
+      PngDecodeError,
+    );
   });
 
   it('replaces an unreadable baseline when updating everything, without reading it', async () => {

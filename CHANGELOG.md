@@ -22,6 +22,14 @@
   plus the painted image; a `diff` whose count or notes differ from `compare`'s now shows in the
   message.
 
+- **A screenshot whose PNG bytes are its baseline's passes without being decoded or compared.**
+  When the same browser renders the same page, Playwright's screenshot is usually byte for byte
+  the baseline, and the assertion's cost was almost all PNG decoding: about 107 ms of a 1920×1080
+  pass, now 0.1 ms (`bench/speed-pass.mjs`). The baseline is decoded only when a screenshot
+  differs from it in its bytes. Two consequences: a custom `ImageComparator` is not called for a
+  byte-identical screenshot, and an unreadable baseline throws `PngDecodeError` after the first
+  screenshot rather than before it.
+
 ### Added
 
 - **Where the change is.** A comparison reports `peak`, the counted pixel with the largest ΔE00
