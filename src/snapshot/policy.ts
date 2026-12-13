@@ -1,5 +1,5 @@
 import type { UpdateMode } from './types.js';
-import type { Artifact } from './store.js';
+import type { Artifact } from './ports.js';
 
 // What to do with a screenshot in each update mode, as `toHaveScreenshot` behaves. Kept as data
 // so the whole policy can be read, and tested, in one place.

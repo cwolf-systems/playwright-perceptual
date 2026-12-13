@@ -1,18 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-
-/** Images a failed or updated comparison leaves behind for the report. */
-export type Artifact = 'expected' | 'actual' | 'diff';
-
-/** Where baselines are kept and where a run's images go. */
-export interface SnapshotStore {
-  /** Names the baseline in messages, usually its path. */
-  readonly location: string;
-  readBaseline(): Buffer | null;
-  writeBaseline(png: Buffer): void;
-  /** Keeps an image from this run and attaches it to the report. */
-  record(artifact: Artifact, png: Buffer): Promise<void>;
-}
+import type { Artifact, SnapshotStore } from './ports.js';
 
 export interface SnapshotPaths {
   /** The baseline, where `testInfo.snapshotPath(name, { kind: 'screenshot' })` puts it. */

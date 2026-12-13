@@ -19,7 +19,9 @@ src/
 ```
 
 Each folder keeps its shared types in its own `types.ts`, and `index.ts` re-exports the public
-ones; there are no other barrels. Imports point up the list, from `matchers/` down to `color/`.
+ones; there are no other barrels. The snapshot workflow's ports, `ScreenshotSource` and
+`SnapshotStore`, are in `snapshot/ports.ts`: the file store implements them, and the workflow and
+its policy import only them. Imports point up the list, from `matchers/` down to `color/`.
 `color/` knows nothing of images, `compare/` nothing of Playwright, and `snapshot/` only sees an
 `ImageComparator`, a `ScreenshotSource` and a `SnapshotStore`. Only `matchers/env.ts` imports
 `@playwright/test` at runtime: it turns the running test into a `SnapshotStore` and an update

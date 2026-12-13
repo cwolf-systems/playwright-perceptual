@@ -1,14 +1,7 @@
 import { decodePng } from '../image/png.js';
 import type { Comparison } from '../compare/types.js';
 import type { RgbaImage } from '../image/types.js';
-
-/** Produces screenshots, and how long to wait for them to stop changing. */
-export interface ScreenshotSource {
-  /** Takes a screenshot within `timeoutMs`, which is Infinity for no limit. */
-  capture(timeoutMs: number): Promise<Buffer>;
-  /** Infinity waits as long as it takes. */
-  readonly timeoutMs: number;
-}
+import type { ScreenshotSource } from './ports.js';
 
 export interface Shot {
   readonly png: Buffer;
