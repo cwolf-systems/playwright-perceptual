@@ -62,7 +62,8 @@ in order, and is tested against all 34 of their published pairs.
 ## Testing
 
 - `test/` (unit): colour science against published data, the detectors, the comparator, the
-  policy table, the workflow with in-memory stores. Coverage is enforced.
+  policy table, the workflow with in-memory stores, and the matchers with stand-ins for
+  Playwright's page and test info. Coverage is enforced, the matchers included.
 - `test/browser/`: the matchers in Chromium, Firefox and WebKit, on fixture pages from text to
   WebGL terrain and GIS scenes. CI runs them on Linux, macOS and Windows, and on the oldest and
   newest supported Playwright.
