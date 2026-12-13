@@ -70,7 +70,7 @@ Pixels read back from a canvas compare the same way:
 
 ## Development
 
-Node 20 or later.
+Node 20.19 or later.
 
 ```bash
 npm ci

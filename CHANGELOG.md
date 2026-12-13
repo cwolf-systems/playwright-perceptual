@@ -32,6 +32,15 @@
   a failure message, exactly will see the new fields and the new line. The types `Peak` and
   `PixelBox` are exported.
 
+### Packaging
+
+- **`engines` says Node 20.19 or later**, not 20. Loading the package from CommonJS, which 0.2.0
+  made possible, needs Node 20.19's `require` of ES modules, so earlier 20.x releases could install
+  the package and then fail to load it from a CommonJS project. CI's oldest-Node job now runs the
+  newest 20.19.x rather than the newest 20.x, so it tests the oldest release the field allows.
+- Migration: on Node 20 earlier than 20.19, upgrade Node; npm warns about `engines` (and refuses
+  with `engine-strict`).
+
 ## 0.3.0 (2026-11-28)
 
 What this release is for: making the accuracy claims checkable. **It changes no package code**:

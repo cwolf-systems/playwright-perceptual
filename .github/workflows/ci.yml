@@ -21,10 +21,11 @@ jobs:
       matrix: ${{ steps.versions.outputs.matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # The oldest Node that package.json's engines field allows, and the newest LTS.
+      # The oldest Node that package.json's engines field allows, to the minor version (20.19 runs
+      # the newest 20.19.x), and the newest LTS.
       - id: versions
         run: |
-          oldest=$(node -p "require('./package.json').engines.node.match(/\\d+/)[0]")
+          oldest=$(node -p "require('./package.json').engines.node.match(/\\d+(\\.\\d+)*/)[0]")
           echo "matrix=[\"$oldest\", \"lts/*\"]" >> "$GITHUB_OUTPUT"
 
   quality:

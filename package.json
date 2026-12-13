@@ -39,7 +39,7 @@
     "bench:accuracy": "npm run build && node bench/accuracy.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
   },
   "peerDependencies": {
     "@playwright/test": ">=1.53"
