@@ -54,13 +54,13 @@ const POLICY: Readonly<Record<Situation, Readonly<Record<UpdateMode, Decision>>>
     changed: fail('actual', 'diff'),
     all: fail('actual', 'diff'),
   },
-  // As unstable. Screenshots of different sizes have no diff image, so only the actual one is kept.
+  // Screenshots of different sizes have no diff image.
   'unstable-size': {
-    none: fail('actual', 'diff'),
-    default: fail('actual', 'diff'),
-    missing: fail('actual', 'diff'),
-    changed: fail('actual', 'diff'),
-    all: fail('actual', 'diff'),
+    none: fail('actual'),
+    default: fail('actual'),
+    missing: fail('actual'),
+    changed: fail('actual'),
+    all: fail('actual'),
   },
 };
 

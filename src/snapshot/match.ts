@@ -191,12 +191,14 @@ export async function matchSnapshot(request: MatchRequest): Promise<MatchResult>
   }
 
   // A failure's diff image and its message come from one full comparison: painting the diff
-  // compares every pixel anyway. An outcome has at most one pair, so one comparison serves both.
+  // compares every pixel anyway, so the comparison of a pair is kept for its message.
   const pair = diffPair(outcome);
-  let diffed: DiffedComparison | null = null;
+  let diffed: { readonly pair: Pair; readonly comparison: DiffedComparison } | null = null;
   const compare = (compared: Pair): DiffedComparison => {
-    diffed ??= comparator.diff(compared.expected, compared.actual);
-    return diffed;
+    if (diffed?.pair !== compared) {
+      diffed = { pair: compared, comparison: comparator.diff(compared.expected, compared.actual) };
+    }
+    return diffed.comparison;
   };
   const images: Record<Artifact, () => Buffer | null> = {
     expected: () => (decision.writeBaseline ? capture.shot.png : baselinePng),
