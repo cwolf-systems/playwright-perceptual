@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { describeComparison, describeSize } from '../../src/snapshot/report.js';
+import { describeComparison, describeSize } from '../../src/compare/notes.js';
 
-describe('report', () => {
+describe('notes', () => {
   it("gives the share of changed pixels, then the comparator's notes", () => {
     const comparison = { width: 10, height: 10, differing: 5, notes: ['ΔE00 above 1.'] };
     expect(describeComparison(comparison)).toBe(

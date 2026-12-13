@@ -12,9 +12,10 @@ src/
   defaults.ts   default options and their validation
   color/        packed RGB, sRGB to CIELAB, CIEDE2000
   image/        pixel access, PNG decoding, the anti-aliasing and shift detectors
-  compare/      PerceptualComparator, its histogram and diff image
+  compare/      PerceptualComparator, its histogram and diff image, and a comparison in words
+                for failure messages
   snapshot/     the toHaveScreenshot workflow: the pixel allowance, capture until stable, update
-                policy, storage, failure messages
+                policy, storage
   matchers/     the two matchers and the factory that builds them
 ```
 
