@@ -69,8 +69,9 @@ type Baseline =
 function classify(capture: Capture, stored: Baseline, judge: Judge): Outcome {
   switch (capture.kind) {
     case 'unstable': {
+      // The capture loop has already judged the last two screenshots against each other.
       const pair = { expected: capture.previous.image, actual: capture.shot.image };
-      return { situation: 'unstable', last: judge(pair.expected, pair.actual), pair };
+      return { situation: 'unstable', last: capture.last, pair };
     }
     case 'matched':
       return { situation: 'matching' };
