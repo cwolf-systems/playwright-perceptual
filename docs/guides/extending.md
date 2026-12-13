@@ -2,6 +2,17 @@
 
 Each part of the pipeline can be replaced on its own.
 
+## Without Playwright
+
+`@cwolf-systems/playwright-perceptual/core` has everything but the two matchers: the comparator,
+`compareImages`, `deltaE2000`, the detectors, `decodePng`, `matchSnapshot` and the errors, with
+their types. It never loads `@playwright/test`, so it can be used from another test runner or a
+script without Playwright installed.
+
+```ts
+import { compareImages } from '@cwolf-systems/playwright-perceptual/core';
+```
+
 ## Defaults for a whole suite
 
 ```ts
