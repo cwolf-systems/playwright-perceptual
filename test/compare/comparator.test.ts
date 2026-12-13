@@ -168,6 +168,18 @@ describe('PerceptualComparator', () => {
     expect(noDetectors.compare(edge(4), edge(5)).differing).toBe(18);
   });
 
+  it.each([Number.NaN, -3, Number.POSITIVE_INFINITY])(
+    'refuses a colour difference that gives %d',
+    (value) => {
+      const comparator = new PerceptualComparator({}, { colorDifference: () => value });
+      const actual = solid(2, 2, GREY);
+      setPixel(actual, 0, 0, [200, 40, 40, 255]);
+      expect(() => comparator.compare(solid(2, 2, GREY), actual)).toThrow(
+        'colorDifference must be a function giving finite numbers ≥ 0, got ' + String(value),
+      );
+    },
+  );
+
   it('explains its result in notes, mentioning pixels it set aside only when there are some', () => {
     const [summary, ...rest] = compareImages(solid(2, 2, GREY), solid(2, 2, GREY)).notes;
     expect(summary).toBe(

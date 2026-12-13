@@ -86,6 +86,10 @@
   and WebKit. No screenshot is now started with no time left, and one that runs out of time once
   two have been compared ends the wait as unstable. Any other error, or a timeout before two
   screenshots exist, is thrown as before.
+- **A custom `colorDifference` that returns `NaN`, `Infinity` or a negative number throws
+  `InvalidOptionError`.** `NaN` or `Infinity` used to count a pixel as changed while the
+  message's statistics read `NaN` or `Infinity`, and a negative value counted every changed pixel
+  as unchanged. Checked once per colour pair, when the comparator's cache misses.
 - A failure message for an image with no pixels gave its share of changed pixels as `NaN%`; it is
   `0.00%`.
 
