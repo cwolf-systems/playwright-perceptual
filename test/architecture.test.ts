@@ -60,13 +60,17 @@ describe('the module map', () => {
 });
 
 describe('the import rules generated from it', () => {
-  const eslint = new ESLint({ cwd: ROOT });
+  // Only the import rule, without type information: it needs none, and typescript-eslint's
+  // typed parsing reads the file from disk rather than the given text when CI is set.
+  const eslint = new ESLint({
+    cwd: ROOT,
+    ruleFilter: ({ ruleId }) => ruleId === '@typescript-eslint/no-restricted-imports',
+    overrideConfig: { languageOptions: { parserOptions: { project: false } } },
+  });
 
   async function restricted(file: string, code: string): Promise<string[]> {
     const [result] = await eslint.lintText(code, { filePath: join(ROOT, file) });
-    return (result?.messages ?? [])
-      .filter((message) => message.ruleId === '@typescript-eslint/no-restricted-imports')
-      .map((message) => message.message);
+    return (result?.messages ?? []).map((message) => message.message);
   }
 
   it("reject an import of another module's file, naming its surface", async () => {
