@@ -76,6 +76,7 @@ Node 22.12 or later (`.nvmrc` pins 22): the test tools need it. The package itse
 ```bash
 npm ci
 npm run build
+npm run api
 npm run typecheck
 npm run lint
 npm test

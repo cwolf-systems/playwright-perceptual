@@ -1,0 +1,24 @@
+// API Extractor for the main entry point. It reads the built declarations, so run the build first.
+// `npm run api` checks the report in this folder against the build; `npm run api -- --local`
+// rewrites it. See CONTRIBUTING.md.
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/api-extractor/v7/api-extractor.schema.json",
+  "projectFolder": "..",
+  "mainEntryPointFilePath": "<projectFolder>/dist/index.d.ts",
+  "newlineKind": "lf",
+  "apiReport": {
+    "enabled": true,
+    "reportFileName": "index",
+    "reportFolder": "<projectFolder>/api/",
+    "reportTempFolder": "<projectFolder>/test-results/api/"
+  },
+  "docModel": { "enabled": false },
+  "dtsRollup": { "enabled": false },
+  "tsdocMetadata": { "enabled": false },
+  "messages": {
+    "extractorMessageReporting": {
+      // Public means named in src/core.ts or src/index.ts, so declarations carry no release tag.
+      "ae-missing-release-tag": { "logLevel": "none" }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+// API Extractor for the "./core" entry point; everything else is as for the main one.
+{
+  "extends": "./api-extractor.json",
+  "mainEntryPointFilePath": "<projectFolder>/dist/core.d.ts",
+  "apiReport": { "enabled": true, "reportFileName": "core" }
+}

@@ -20,13 +20,18 @@ A pull request is merged only when every CI job passes. Run the same checks loca
 npm run lint
 npm run typecheck
 npm run test:coverage
-npm run build
+npm run api
 npm run test:browser
 npm run test:runner
 npm run test:count -- --check
 ```
 
 If you add or remove tests, `npm run test:count` updates the count in the README.
+
+`npm run api` builds the package and checks the API reports in `api/`, one per entry point, against
+it. They list every public name with its signature, as API Extractor reads them from the built
+declarations, and the check fails when a change to the public API has not updated them. Run
+`npm run api -- --update` to rewrite them, and commit them with the change.
 
 ## What else a change needs
 
@@ -81,6 +86,8 @@ label is wrong, see [Labels are frozen](#labels-are-frozen).
 
 For any change to an exported type, option, default or behaviour:
 
+- A change to a public name or signature shows in the diff of `api/index.api.md` or
+  `api/core.api.md`. A default or a behaviour does not, so look for those yourself.
 - Add an entry to `CHANGELOG.md` that says what changed and what a user must do.
 - Pack the build (`npm pack`), install it in a project that uses this package, and run that
   project's visual tests against the previous release. Say in the pull request what you ran and

@@ -43,6 +43,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:coverage
       - run: npm run build
+      # The API reports in api/ against the build: a public name or signature that changed without
+      # its report fails here.
+      - run: npm run api
 
   node:
     name: Node ${{ matrix.node }}

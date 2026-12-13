@@ -134,6 +134,14 @@
 - Migration: on Node 20 earlier than 20.19, upgrade Node; npm warns about `engines` (and refuses
   with `engine-strict`).
 
+### Stricter: what this repository's CI checks (your tests are unaffected)
+
+- **The public API has a checked-in report.** API Extractor reads the built declarations of each
+  entry point, `.` and `./core`, and writes every public name with its signature to `api/`. CI
+  fails when the build's API differs from the report, so a change to the public API is visible in
+  the pull request that makes it. A new dev dependency, `@microsoft/api-extractor`; nothing changes
+  in the published package.
+
 ## 0.3.0 (2026-11-28)
 
 What this release is for: making the accuracy claims checkable. **It changes no package code**:
