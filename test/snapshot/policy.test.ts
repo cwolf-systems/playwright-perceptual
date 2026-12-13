@@ -55,6 +55,11 @@ describe('update policy', () => {
         writeBaseline: false,
         record: ['actual', 'diff'],
       });
+      expect(decide('unstable-size', mode)).toEqual({
+        pass: false,
+        writeBaseline: false,
+        record: ['actual'],
+      });
     }
   });
 });
