@@ -1,7 +1,7 @@
 import { deltaE2000 } from '../color/ciede2000.js';
 import { rgbToLab } from '../color/cielab.js';
 import { ROUNDING_LEVELS, withinLevels } from '../color/rgb.js';
-import { resolveCompareOptions, type ResolvedCompareOptions } from '../defaults.js';
+
 import { ImageSizeError } from '../errors.js';
 import { isAntialiasedEitherWay } from '../image/antialiasing.js';
 import { assertRgbaImage, Raster } from '../image/raster.js';
@@ -19,6 +19,7 @@ import type { NoiseDetector, RgbaImage } from '../image/types.js';
 import { DiffImage } from './diff-image.js';
 import { Histogram } from './histogram.js';
 import { notes, type Findings } from './notes.js';
+import { resolveCompareOptions, type ResolvedCompareOptions } from './options.js';
 import { Tally } from './tally.js';
 
 // 0.01-wide bins keep percentiles to two decimals; sRGB colour differences stay under 128.

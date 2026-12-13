@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { resolveCompareOptions } from '../src/defaults.js';
-import { InvalidOptionError } from '../src/errors.js';
+import { resolveCompareOptions } from '../../src/compare/options.js';
+import { InvalidOptionError } from '../../src/errors.js';
 
 describe('options', () => {
   it('fill in defaults', () => {

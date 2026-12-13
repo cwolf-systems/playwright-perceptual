@@ -1,13 +1,9 @@
-import { InvalidOptionError } from './errors.js';
-import type { CompareOptions } from './compare/types.js';
+import { InvalidOptionError } from '../errors.js';
+import type { CompareOptions } from './types.js';
 
 export const DEFAULT_MAX_DELTA_E = 1;
 export const DEFAULT_IGNORE_ANTIALIASING = true;
 export const DEFAULT_IGNORE_SHIFTS = true;
-export const DEFAULT_WITHIN = 1;
-
-/** `toHaveScreenshot`'s capture defaults. */
-export const CAPTURE_DEFAULTS = { animations: 'disabled', caret: 'hide', scale: 'css' } as const;
 
 export interface ResolvedCompareOptions {
   readonly maxDeltaE: number;
@@ -31,9 +27,8 @@ export function resolveCompareOptions(
     maxDeltaE,
     ignoreAntialiasing: options.ignoreAntialiasing ?? DEFAULT_IGNORE_ANTIALIASING,
     ignoreShifts,
-    // 0.1.0's shift tolerance took every pixel within three levels for a move, rounding included.
     // Rounding is set aside by default only while shift tolerance is on, so turning shift
-    // tolerance off still counts every pixel past the threshold, as it did then.
+    // tolerance off counts every pixel past the threshold.
     ignoreRounding: options.ignoreRounding ?? (ignoreShifts && shiftDetector),
   };
 }

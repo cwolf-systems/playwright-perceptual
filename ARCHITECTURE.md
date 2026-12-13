@@ -9,14 +9,14 @@ TypeScript, one runtime dependency (pngjs), Playwright as a peer.
 src/
   index.ts      the only entry point, and the public API
   errors.ts     PerceptualError and one subclass per failure
-  defaults.ts   default options and their validation
+
   color/        packed RGB, sRGB to CIELAB, CIEDE2000
   image/        pixel access, PNG decoding, the anti-aliasing and shift detectors
-  compare/      PerceptualComparator, its histogram and diff image, and a comparison in words
-                for failure messages
+  compare/      PerceptualComparator, its options, histogram and diff image, and a comparison
+                in words for failure messages
   snapshot/     the toHaveScreenshot workflow: the pixel allowance, capture until stable, update
                 policy, storage
-  matchers/     the two matchers and the factory that builds them
+  matchers/     the two matchers, their defaults and the factory that builds them
 ```
 
 Each folder keeps its shared types in its own `types.ts`, and `index.ts` re-exports the public
