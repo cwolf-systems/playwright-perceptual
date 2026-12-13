@@ -13,8 +13,8 @@ const COUNT_PRECISION = 1e6;
 export const wholePixels = (count: number): number =>
   Math.floor(Math.round(count * COUNT_PRECISION) / COUNT_PRECISION);
 
-/** Changed pixels allowed in an image of `pixels` pixels: the stricter of the two limits. */
-export function allowedDiffPixels(tolerance: Tolerance, pixels: number): number {
+/** Throws `InvalidOptionError` if either limit is out of range. */
+export function validateTolerance(tolerance: Tolerance): void {
   const { maxDiffPixels, maxDiffPixelRatio } = tolerance;
   if (maxDiffPixels !== undefined && !(maxDiffPixels >= 0)) {
     throw new InvalidOptionError('maxDiffPixels', maxDiffPixels, 'a number ≥ 0');
@@ -22,6 +22,17 @@ export function allowedDiffPixels(tolerance: Tolerance, pixels: number): number 
   if (maxDiffPixelRatio !== undefined && !(maxDiffPixelRatio >= 0 && maxDiffPixelRatio <= 1)) {
     throw new InvalidOptionError('maxDiffPixelRatio', maxDiffPixelRatio, 'between 0 and 1');
   }
+}
+
+/** Changed pixels allowed in an image of `pixels` pixels: the stricter of the two limits. */
+export function allowedDiffPixels(tolerance: Tolerance, pixels: number): number {
+  validateTolerance(tolerance);
+  return allowance(tolerance, pixels);
+}
+
+/** `allowedDiffPixels` for a tolerance already validated. */
+function allowance(tolerance: Tolerance, pixels: number): number {
+  const { maxDiffPixels, maxDiffPixelRatio } = tolerance;
   const limits = [
     maxDiffPixels,
     maxDiffPixelRatio === undefined ? undefined : wholePixels(maxDiffPixelRatio * pixels),
@@ -35,11 +46,13 @@ export function allowedDiffPixels(tolerance: Tolerance, pixels: number): number 
  * from.
  */
 export function judgeWith(comparator: ImageComparator, tolerance: Tolerance): Judge {
+  // Once, rather than for every pair judged.
+  validateTolerance(tolerance);
   return (expected, actual) => {
     if (expected.width !== actual.width || expected.height !== actual.height) {
       return { kind: 'resized' };
     }
-    const allowed = allowedDiffPixels(tolerance, expected.width * expected.height);
+    const allowed = allowance(tolerance, expected.width * expected.height);
     const comparison = comparator.compare(expected, actual, allowed);
     return { kind: 'compared', comparison, agrees: comparison.differing <= allowed };
   };
