@@ -106,10 +106,14 @@ export class PerceptualComparator implements ImageComparator {
     const pair = expected * PAIR_KEY_SHIFT + actual;
     if (this.deltaPairs[i] !== pair) {
       const delta = this.colorDifference(this.lab(expected), this.lab(actual));
-      // Checked here, once per colour pair: NaN would read as a change with no statistics, and a
-      // negative value as no change at all.
-      if (!(delta >= 0)) {
-        throw new InvalidOptionError('colorDifference', delta, 'a function giving numbers ≥ 0');
+      // Checked here, once per colour pair: NaN or Infinity would read as a change with no
+      // statistics, and a negative value as no change at all.
+      if (!(Number.isFinite(delta) && delta >= 0)) {
+        throw new InvalidOptionError(
+          'colorDifference',
+          delta,
+          'a function giving finite numbers ≥ 0',
+        );
       }
       this.deltaPairs[i] = pair;
       this.deltas[i] = delta;
