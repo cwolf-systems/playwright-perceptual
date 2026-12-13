@@ -45,8 +45,8 @@ const BOXES = [
 ] as const;
 
 /**
- * The pixel alone, with three levels of slack: 0.1.0's. With one or two, real renders of the same
- * scene fail. The pixel's range is not widened for edges drawn more sharply than resampling mixes
+ * The pixel alone, with three levels of slack. With one or two, real renders of the same scene
+ * fail. The pixel's range is not widened for edges drawn more sharply than resampling mixes
  * them: a band of new colour one pixel wide beside an edge, such as a ring or an outline, lies
  * beyond the colours next to it just as such an edge pixel does, and must count.
  */
@@ -69,11 +69,11 @@ const STILL = [0];
 
 /**
  * Where a box of `n` pixels starts along a side of `size` to judge the pixel at `p` against a move
- * of a pixel towards `sign` (0 for none), or -1 if none can. The box sits around the pixel, moved inward near
- * the border so that the box moved is in the image too: colour is conserved over any box, so the
- * test stays sound off centre. A box of one pixel judges that pixel's own colour, so it cannot
- * move: on the outermost pixels, a move from beyond the border explains nothing, and across an
- * image one pixel wide no move does.
+ * of a pixel towards `sign` (0 for none), or -1 if none can. The box sits around the pixel, moved
+ * inward near the border so that the box moved is in the image too: colour is conserved over any
+ * box, so the test stays sound off centre. A box of one pixel judges that pixel's own colour, so
+ * it cannot move: on the outermost pixels, a move from beyond the border explains nothing, and
+ * across an image one pixel wide no move does.
  */
 function place(p: number, n: number, size: number, sign: number): number {
   const start = Math.max(sign < 0 ? 1 : 0, Math.min(p - (n >> 1), size - n - (sign > 0 ? 1 : 0)));
@@ -124,17 +124,28 @@ function filter(pixels: Pixels, column: number, row: number): Tile {
   return { pixels, left, top, stride, sums };
 }
 
-// The tiles filtered in the last row of tiles of each image. Pixels are judged row by row, so a
-// tile is filtered once. They are kept by image, which must not change while it is judged.
-const tiles = new WeakMap<Pixels, { row: number; tiles: Tile[] }>();
+/**
+ * The tiles filtered in the last row of tiles of each image. Pixels are judged row by row, so a
+ * tile is filtered once. They are kept by image, which must not change while it is judged.
+ */
+class TileCache {
+  private readonly rows = new WeakMap<Pixels, { row: number; tiles: Tile[] }>();
 
-function tile(pixels: Pixels, x: number, y: number): Tile {
-  const row = Math.floor(y / TILE.rows);
-  const column = Math.floor(x / TILE.columns);
-  let cached = tiles.get(pixels);
-  if (cached?.row !== row) tiles.set(pixels, (cached = { row, tiles: [] }));
-  return (cached.tiles[column] ??= filter(pixels, column, row));
+  /** The filtered tile holding pixel (x, y) of `pixels`. */
+  tile(pixels: Pixels, x: number, y: number): Tile {
+    const row = Math.floor(y / TILE.rows);
+    const column = Math.floor(x / TILE.columns);
+    let cached = this.rows.get(pixels);
+    if (cached?.row !== row) {
+      cached = { row, tiles: [] };
+      this.rows.set(pixels, cached);
+    }
+    cached.tiles[column] ??= filter(pixels, column, row);
+    return cached.tiles[column];
+  }
 }
+
+const tiles = new TileCache();
 
 /**
  * Whether, in every channel, `to`'s total over `box` around (x, y) lies within what a move of
@@ -173,15 +184,15 @@ function moved(from: Tile, to: Tile, box: Box, x: number, y: number): boolean {
  * rounding.
  */
 export function conserved(image: Pixels, other: Pixels, x: number, y: number): boolean {
-  const before = tile(image, x, y);
-  const after = tile(other, x, y);
+  const before = tiles.tile(image, x, y);
+  const after = tiles.tile(other, x, y);
   return BOXES.every((box) => moved(before, after, box, x, y) || moved(after, before, box, x, y));
 }
 
 /** Whether pixel (x, y) differs only because content moved by less than a pixel. */
 export function isShifted(image: Pixels, other: Pixels, x: number, y: number): boolean {
-  const before = tile(image, x, y);
-  const after = tile(other, x, y);
+  const before = tiles.tile(image, x, y);
+  const after = tiles.tile(other, x, y);
   // The pixel both ways round, so a colour that appears or goes away is not a move. A colour
   // that went away from content of high contrast is sometimes a move too, and is then refused.
   return (
