@@ -13,8 +13,8 @@ src/
   color/        packed RGB, sRGB to CIELAB, CIEDE2000
   image/        pixel access, PNG decoding, the anti-aliasing and shift detectors
   compare/      PerceptualComparator, its histogram and diff image
-  snapshot/     the toHaveScreenshot workflow: capture until stable, update policy, storage,
-                failure messages
+  snapshot/     the toHaveScreenshot workflow: the pixel allowance, capture until stable, update
+                policy, storage, failure messages
   matchers/     the two matchers and the factory that builds them
 ```
 
