@@ -25,12 +25,14 @@ const PERCEPTUAL_OPTIONS = [
 ] as const satisfies readonly (keyof CompareOptions)[];
 
 /**
- * Throws if one set of options gives both a comparator and options for the perceptual comparator,
- * which the comparator would silently replace. Across the suite defaults and an assertion's own
- * options the assertion's win, so a suite's `maxDeltaE` and an assertion's `comparator` are fine.
+ * Throws if a set of options gives options for the perceptual comparator while `comparator`, the
+ * comparator that applies to that set, replaces it: they would be silently ignored.
  */
-function refuseReplacedOptions(options: CompareOptions & ComparatorOption): void {
-  if (options.comparator === undefined) return;
+function refuseReplacedOptions(
+  options: CompareOptions,
+  comparator: ImageComparator | undefined,
+): void {
+  if (comparator === undefined) return;
   for (const option of PERCEPTUAL_OPTIONS) {
     if (options[option] !== undefined) {
       throw new InvalidOptionError(
@@ -49,8 +51,11 @@ function refuseReplacedOptions(options: CompareOptions & ComparatorOption): void
 export function resolveMatcherOptions<
   Overrides extends PerceptualScreenshotOptions | PerceptualPixelOptions,
 >(defaults: MatcherDefaults, overrides: Overrides): MatcherDefaults & Overrides {
-  refuseReplacedOptions(defaults);
-  refuseReplacedOptions(overrides);
+  // A suite's comparator applies to its own options and to an assertion's, unless the assertion
+  // brings its own; an assertion's comparator replaces the suite's options, which is allowed, as
+  // a suite can't unset its defaults for one assertion.
+  refuseReplacedOptions(defaults, defaults.comparator);
+  refuseReplacedOptions(overrides, overrides.comparator ?? defaults.comparator);
   const options = { ...defaults, ...overrides };
   resolveCompareOptions(options);
   validateTolerance(options);

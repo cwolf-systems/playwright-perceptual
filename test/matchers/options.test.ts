@@ -48,6 +48,15 @@ describe('resolveMatcherOptions', () => {
     );
   });
 
+  it("refuses an assertion's comparison options under a suite's comparator", () => {
+    expect(() => resolveMatcherOptions({ comparator }, { maxDeltaE: 2 })).toThrow(
+      InvalidOptionError,
+    );
+    expect(() => resolveMatcherOptions({ comparator }, { ignoreRounding: true })).toThrow(
+      InvalidOptionError,
+    );
+  });
+
   it("lets an assertion's comparator replace a suite's comparison options", () => {
     expect(resolveMatcherOptions({ maxDeltaE: 2 }, { comparator })).toEqual({
       maxDeltaE: 2,

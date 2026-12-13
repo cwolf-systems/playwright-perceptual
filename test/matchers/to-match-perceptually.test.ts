@@ -284,6 +284,15 @@ describe('toMatchPerceptually', () => {
     expect(shown.options).toEqual([]);
   });
 
+  it('refuses a pixel limit out of range with .not, even when the screenshot changed size', async () => {
+    saveBaseline(GREY);
+    for (const limit of [{ maxDiffPixels: -1 }, { maxDiffPixelRatio: 2 }]) {
+      await expect(
+        toMatchPerceptually.call(matcherState(true), fakePage(WIDE).page, 'shot', limit),
+      ).rejects.toThrow(InvalidOptionError);
+    }
+  });
+
   it('takes a timeout of 0 as none, as Playwright does', async () => {
     saveBaseline(GREY);
     const shown = fakePage(GREY);
