@@ -3,7 +3,7 @@ import { DEFAULT_WITHIN } from '../defaults.js';
 import { InvalidOptionError } from '../errors.js';
 import { assertRgbaImage } from '../image/raster.js';
 import { describeComparison, describeSize } from '../snapshot/report.js';
-import { wholePixels } from '../snapshot/tolerance.js';
+import { allowedDiffPixels } from '../snapshot/tolerance.js';
 import type { RgbaImage } from '../image/types.js';
 import type { MatcherDefaults, PerceptualPixelOptions, ToBePerceptuallyNear } from './types.js';
 import { comparatorFor } from './shared.js';
@@ -40,8 +40,12 @@ export function createToBePerceptuallyNear(defaults: MatcherDefaults): ToBePerce
     // With .not, more pixels changed than allowed is the expected outcome: the assertion passes
     // and no message is asked for, so counting can stop there. Without it, that outcome is a
     // failure whose message gives the full count, so the comparison runs in full once.
+    // The share `within` leaves is the allowance, counted as the screenshot matcher counts it.
     const comparator = comparatorFor(options);
-    const allowed = wholePixels((1 - within) * actual.width * actual.height);
+    const allowed = allowedDiffPixels(
+      { maxDiffPixelRatio: 1 - within },
+      actual.width * actual.height,
+    );
     const verdict = comparator.compare(expected, actual, this.isNot ? allowed : undefined);
     const pass = verdict.differing <= allowed;
     let complete = verdict.exceeded ? null : verdict;
