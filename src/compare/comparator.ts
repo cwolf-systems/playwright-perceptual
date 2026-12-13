@@ -36,16 +36,11 @@ const slot = (key: number): number => Math.imul(key, HASH) >>> (32 - CACHE_BITS)
 
 const fixed = (value: number): string => value.toFixed(2);
 
-function notes(
-  maxDeltaE: number,
-  deltaE: DeltaEStats,
-  rounded: number,
-  antialiased: number,
-  shifted: number,
-  exceeded: boolean,
-  peak: Peak | null,
-  bounds: PixelBox | null,
-): string[] {
+/** A comparison's findings, every one set, before its notes are written. */
+type Findings = Required<Omit<PerceptualComparison, 'notes'>>;
+
+function notes(maxDeltaE: number, findings: Findings): string[] {
+  const { deltaE, rounded, antialiased, shifted, exceeded, peak, bounds } = findings;
   const over = exceeded ? 'Over the pixels read before counting stopped' : 'Over all pixels';
   const lines = [
     `Changed means ΔE00 above ${maxDeltaE}. ${over}: median ${fixed(deltaE.median)}, p95 ${fixed(deltaE.p95)}, p99 ${fixed(deltaE.p99)}, max ${fixed(deltaE.max)}.`,
@@ -215,7 +210,7 @@ export class PerceptualComparator implements ImageComparator {
           };
     const bounds: PixelBox | null =
       peakIndex < 0 ? null : { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
-    return {
+    const findings: Findings = {
       width: expected.width,
       height: expected.height,
       differing,
@@ -226,17 +221,8 @@ export class PerceptualComparator implements ImageComparator {
       peak,
       bounds,
       exceeded: differing > limit,
-      notes: notes(
-        this.options.maxDeltaE,
-        deltaE,
-        rounded,
-        antialiased,
-        shifted,
-        differing > limit,
-        peak,
-        bounds,
-      ),
     };
+    return { ...findings, notes: notes(this.options.maxDeltaE, findings) };
   }
 }
 
