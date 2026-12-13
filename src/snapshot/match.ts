@@ -2,16 +2,10 @@ import { decodePng, encodePng } from '../image/png.js';
 import type { Comparison, DiffedComparison, ImageComparator } from '../compare/types.js';
 import type { RgbaImage } from '../image/types.js';
 import type { Tolerance, UpdateMode } from './types.js';
-import {
-  captureStable,
-  type Capture,
-  type Judge,
-  type ScreenshotSource,
-  type Shot,
-} from './capture.js';
+import { captureStable, type Capture, type Judge, type Shot } from './capture.js';
 import { decide } from './policy.js';
+import type { Artifact, ScreenshotSource, SnapshotStore } from './ports.js';
 import { describeComparison, describeSize } from './report.js';
-import type { Artifact, SnapshotStore } from './store.js';
 import { judgeWith } from './tolerance.js';
 
 export interface MatchRequest {

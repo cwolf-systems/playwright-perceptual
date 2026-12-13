@@ -1,4 +1,4 @@
-import type { Artifact, SnapshotStore } from '../src/snapshot/store.js';
+import type { Artifact, SnapshotStore } from '../src/snapshot/ports.js';
 import type { RgbaImage } from '../src/image/types.js';
 
 export type Rgba = readonly [number, number, number, number];
