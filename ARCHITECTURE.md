@@ -45,9 +45,16 @@ An export is one of three things:
 - **Shared inside the package**: in a folder's `index.ts`, under its "Not public" heading, for the
   modules above it.
 - **Public**: named in `core.ts` or `index.ts`, which list every public name explicitly, grouped by
-  layer. Nothing else is public, whatever else it is exported from. `api/index.api.md` and
-  `api/core.api.md` record the public API with every signature, and CI checks the build against
-  them.
+  layer. `api/index.api.md` and `api/core.api.md` record the public API with every signature, and
+  CI checks the build against them.
+
+Nothing else is public, even if it is exported: tests import internal files directly, and the
+modules above import what a folder's `index.ts` shares. Every export that is not public carries
+`/** @internal */` at its declaration, and so does each re-export of one in a folder's `index.ts`,
+in a statement of its own. The build sets `stripInternal`, so the published declaration files
+describe only the public API. `test/architecture.test.ts` checks the tags both ways: no public
+name tagged, no other export untagged. It also refuses the tag's name anywhere but in a tag:
+TypeScript strips a declaration when any comment before it mentions it, even a `//` line.
 
 The snapshot workflow's ports, `ScreenshotSource` and `SnapshotStore`, are in `snapshot/ports.ts`:
 the file store implements them, and the workflow and its policy import only them. `color/` knows

@@ -9,11 +9,17 @@ const DEFAULT_MAX_DIFF_PIXELS = 0;
 // (1 - 0.9) × 10 is 0.9999999999999998. Counts are rounded to this precision before flooring.
 const COUNT_PRECISION = 1e6;
 
-/** The whole pixels in a fractional count, robust to floating-point error. */
+/**
+ * The whole pixels in a fractional count, robust to floating-point error.
+ * @internal
+ */
 export const wholePixels = (count: number): number =>
   Math.floor(Math.round(count * COUNT_PRECISION) / COUNT_PRECISION);
 
-/** Throws `InvalidOptionError` if either limit is out of range. */
+/**
+ * Throws `InvalidOptionError` if either limit is out of range.
+ * @internal
+ */
 export function validateTolerance(tolerance: Tolerance): void {
   const { maxDiffPixels, maxDiffPixelRatio } = tolerance;
   if (maxDiffPixels !== undefined && !(maxDiffPixels >= 0)) {
@@ -24,7 +30,10 @@ export function validateTolerance(tolerance: Tolerance): void {
   }
 }
 
-/** Changed pixels allowed in an image of `pixels` pixels: the stricter of the two limits. */
+/**
+ * Changed pixels allowed in an image of `pixels` pixels: the stricter of the two limits.
+ * @internal
+ */
 export function allowedDiffPixels(tolerance: Tolerance, pixels: number): number {
   validateTolerance(tolerance);
   return allowance(tolerance, pixels);
@@ -44,6 +53,7 @@ function allowance(tolerance: Tolerance, pixels: number): number {
  * Judges a pair against the tolerance. Only the verdict is asked for, so counting may stop once
  * past the allowance; a failure's message comes from the full comparison its diff image is painted
  * from.
+ * @internal
  */
 export function judgeWith(comparator: ImageComparator, tolerance: Tolerance): Judge {
   // Once, rather than for every pair judged.

@@ -1,6 +1,7 @@
 // The comparison and the snapshot workflow without the Playwright matchers, for any test runner
 // or script. Nothing imported from here loads @playwright/test. Every export is named here: a
-// name in a module's index.ts is public only once it is added to this list or to index.ts.
+// name in a module's index.ts is public only once it is added to this list or to index.ts, and
+// its internal tag removed.
 
 // Colour: CIEDE2000 and the colour types it works on.
 export { deltaE2000, type ColorDifference, type Lab, type Weights } from './color/index.js';

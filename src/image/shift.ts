@@ -183,6 +183,7 @@ function moved(from: Tile, to: Tile, box: Box, x: number, y: number): boolean {
  * Whether the change at pixel (x, y) is what a move of under a pixel leaves in every box, either
  * image being the one that moved. Sound: a bilinear move of any content passes, give or take
  * rounding.
+ * @internal
  */
 export function conserved(image: Pixels, other: Pixels, x: number, y: number): boolean {
   return conservedIn(shared.tile(image, x, y), shared.tile(other, x, y), x, y);

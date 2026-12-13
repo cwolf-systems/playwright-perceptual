@@ -7,10 +7,12 @@ import type { Artifact } from './ports.js';
 /**
  * What the stable screenshot turned out to be, relative to the baseline: or, when screenshots
  * kept changing, whether the last two could be compared or differed in size.
+ * @internal
  */
 export type Situation =
   'missing' | 'matching' | 'different' | 'resized' | 'unstable' | 'unstable-size';
 
+/** @internal */
 export interface Decision {
   readonly pass: boolean;
   readonly writeBaseline: boolean;
@@ -64,6 +66,7 @@ const POLICY: Readonly<Record<Situation, Readonly<Record<UpdateMode, Decision>>>
   },
 };
 
+/** @internal */
 export const decide = (situation: Situation, mode: UpdateMode): Decision => POLICY[situation][mode];
 
 /** The first Playwright release with `'default'`, which took over what `'missing'` had meant. */
@@ -72,6 +75,7 @@ const DEFAULT_MODE_SINCE: readonly [number, number] = [1, 64];
 /**
  * The mode as Playwright `version` means it. Before 1.64, `'missing'` wrote a missing baseline and
  * failed, as `'default'` does now; from 1.64 it passes. An unreadable version is taken as current.
+ * @internal
  */
 export function updateModeOf(mode: UpdateMode, version: string): UpdateMode {
   if (mode !== 'missing') return mode;

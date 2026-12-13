@@ -15,7 +15,10 @@ const brightness = (rgb: number): number => 299 * red(rgb) + 587 * green(rgb) + 
 /** Neighbours of the same colour beyond which an area counts as flat. */
 const FLAT_NEIGHBOURS = 2;
 
-/** Whether (x, y) is on the outermost row or column of `pixels`. */
+/**
+ * Whether (x, y) is on the outermost row or column of `pixels`.
+ * @internal
+ */
 export const onEdge = (pixels: Pixels, x: number, y: number): boolean =>
   x === 0 || y === 0 || x === pixels.width - 1 || y === pixels.height - 1;
 
@@ -86,6 +89,7 @@ function flatInBoth(image: Pixels, other: Pixels, x: number, y: number): boolean
 /**
  * `isAntialiased` asked both ways round. Either way needs a neighbour that kept its colour, so
  * where none did, as across most of a real change, it is settled after one pass.
+ * @internal
  */
 export function isAntialiasedEitherWay(
   image: Pixels,

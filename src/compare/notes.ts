@@ -4,10 +4,16 @@ import type { Comparison, PerceptualComparison } from './types.js';
 
 const fixed = (value: number): string => value.toFixed(2);
 
-/** A comparison's findings, every one set, before its notes are written. */
+/**
+ * A comparison's findings, every one set, before its notes are written.
+ * @internal
+ */
 export type Findings = Required<Omit<PerceptualComparison, 'notes'>>;
 
-/** Lines for a failure message after the count: ΔE00 statistics, where, and what was set aside. */
+/**
+ * Lines for a failure message after the count: ΔE00 statistics, where, and what was set aside.
+ * @internal
+ */
 export function notes(maxDeltaE: number, findings: Findings): string[] {
   const { deltaE, rounded, antialiased, shifted, count, where } = findings;
   const over =
@@ -36,7 +42,10 @@ export function notes(maxDeltaE: number, findings: Findings): string[] {
 const percent = (part: number, whole: number): string =>
   `${(whole === 0 ? 0 : (part / whole) * 100).toFixed(2)}%`;
 
-/** How a comparison came out, for failure messages. */
+/**
+ * How a comparison came out, for failure messages.
+ * @internal
+ */
 export function describeComparison(comparison: Comparison): string {
   const { width, height, differing, count, notes: lines } = comparison;
   // A count that stopped is a lower bound: at least `differing`, more than `differing - 1`.
@@ -49,6 +58,7 @@ export function describeComparison(comparison: Comparison): string {
   return [line, ...lines].join('\n');
 }
 
+/** @internal */
 export const describeSize = (
   expected: { width: number; height: number },
   actual: { width: number; height: number },

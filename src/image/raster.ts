@@ -9,6 +9,7 @@ const OPAQUE = 255;
  * Throws `InvalidImageError` unless `image` is whole pixels in size and its data holds exactly
  * that many RGBA pixels. Pixels past the end of short data would otherwise read as black in both
  * images, and so as unchanged. `role` names the image in the error.
+ * @internal
  */
 export function assertRgbaImage(image: RgbaImage, role: ImageRole): void {
   const { width, height, data } = image;
@@ -24,7 +25,10 @@ export function assertRgbaImage(image: RgbaImage, role: ImageRole): void {
   }
 }
 
-/** Pixels of an RGBA image, with a word view for comparing whole pixels at once. */
+/**
+ * Pixels of an RGBA image, with a word view for comparing whole pixels at once.
+ * @internal
+ */
 export class Raster implements Pixels {
   readonly width: number;
   readonly height: number;

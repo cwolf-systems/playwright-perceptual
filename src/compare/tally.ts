@@ -3,6 +3,7 @@ import type { ChangeLocation } from './types.js';
 /**
  * What a comparison counts past the threshold, and where its counted pixels are: the largest
  * difference and the box around them. Kept as numbers, so counting allocates nothing.
+ * @internal
  */
 export class Tally {
   /** Pixels past the threshold set aside as rounding. */

@@ -16,6 +16,8 @@ export type {
   PixelCount,
 } from './types.js';
 
-// Not public: for the other modules.
+// Not public: shared with the modules above, tagged so the published types leave it out.
+/** @internal */
 export { describeComparison, describeSize } from './notes.js';
+/** @internal */
 export { validateCompareOptions } from './options.js';
