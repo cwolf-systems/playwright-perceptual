@@ -40,4 +40,5 @@ export {
   InvalidOptionError,
   PerceptualError,
   PngDecodeError,
+  type ImageRole,
 } from './errors.js';

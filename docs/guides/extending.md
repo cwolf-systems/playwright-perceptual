@@ -88,8 +88,10 @@ const comparator = new PerceptualComparator({}, { shift });
 
 `isShifted` keeps a summed-area table of the tiles it has read for each `Pixels` object, in a
 cache shared by every call, so an image must not change between calls. `createShiftDetector()`
-returns a detector with a cache of its own, as the comparator makes for each comparison: make one
-per pair of images, and its tiles go with it.
+returns a detector with a cache of its own; the comparator makes one for each comparison. Passed
+to a `PerceptualComparator` as its `shift` part, one long-lived detector is fine: each comparison
+passes it new `Pixels` objects, and its cache is keyed by them. Called directly, on `Pixels` that
+can change, make one per pair of images.
 
 ```ts
 const shift = createShiftDetector();

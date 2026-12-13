@@ -45,9 +45,12 @@ export default defineConfig({
 // The same import from a CommonJS file and an ECMAScript module, type-checked as Node resolves them.
 const CONSUMER = `
 import { perceptualMatchers, type CompareOptions } from '${NAME}';
+import { compareImages, type PerceptualComparison } from '${NAME}/core';
 
 export const options: CompareOptions = { maxDeltaE: 2 };
 export const matchers: object = perceptualMatchers;
+export const compare: (...images: Parameters<typeof compareImages>) => PerceptualComparison =
+  compareImages;
 `;
 
 const TSCONFIG = {

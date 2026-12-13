@@ -105,7 +105,8 @@
   whole numbers ≥ 0, and data longer than its size, are refused too.
 - Migration: an image built with the wrong width, height or data length now fails loudly. Check
   that `data.length` is `width * height * 4`. `InvalidImageError` is exported, with `role`
-  (`expected` or `actual`) and `reason`.
+  (`expected`, `actual`, or `image` when the image isn't one of a pair; the type `ImageRole`) and
+  `reason`.
 - **A page that never settles fails with "Screenshots kept changing"**, and the last two
   screenshots and their diff, as the workflow means it to. Before, the last screenshot was usually
   started with the time nearly gone, and the assertion failed with Playwright's own

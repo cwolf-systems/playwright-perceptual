@@ -10,7 +10,6 @@ src/
   index.ts      the main entry point and the public API: everything in core.ts, and the matchers
   core.ts       the "./core" entry point: everything but the matchers, never loading Playwright
   errors.ts     PerceptualError and one subclass per failure
-
   color/        packed RGB, sRGB to CIELAB, CIEDE2000
   image/        pixel access, PNG decoding, the anti-aliasing and shift detectors
   compare/      PerceptualComparator, its options, histogram and diff image, and a comparison

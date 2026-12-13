@@ -26,6 +26,25 @@ export default tseslint.config(
   {
     // The public surface states its types rather than leaving them to inference.
     files: ['src/**/*.ts'],
-    rules: { '@typescript-eslint/explicit-module-boundary-types': 'error' },
+    rules: {
+      '@typescript-eslint/explicit-module-boundary-types': 'error',
+      // Only matchers/env.ts loads Playwright at run time, so ./core never does; types are free.
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@playwright/test',
+              message: 'Only src/matchers/env.ts imports @playwright/test at run time.',
+              allowTypeImports: true,
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/matchers/env.ts'],
+    rules: { '@typescript-eslint/no-restricted-imports': 'off' },
   },
 );

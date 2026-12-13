@@ -1,5 +1,4 @@
 import type { ExpectMatcherState, MatcherReturnType } from '@playwright/test';
-
 import { assertRgbaImage } from '../image/raster.js';
 import { describeComparison, describeSize } from '../compare/notes.js';
 import { allowedDiffPixels } from '../snapshot/tolerance.js';

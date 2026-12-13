@@ -12,7 +12,7 @@ export interface ScreenshotSource {
 /** Images a failed or updated comparison leaves behind for the report. */
 export type Artifact = 'expected' | 'actual' | 'diff';
 
-/** Where baselines are kept and where a run's images go. Every method may be asynchronous. */
+/** Where baselines are kept and where a run's images go. Every method returns a promise. */
 export interface SnapshotStore {
   /** Names the baseline in messages, usually its path. */
   readonly location: string;
