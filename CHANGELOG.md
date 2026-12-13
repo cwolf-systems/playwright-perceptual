@@ -46,7 +46,6 @@
   failing screenshot's message comes from its `diff`, which the interface describes as `compare`
   plus the painted image; a `diff` whose count or notes differ from `compare`'s now shows in the
   message.
-
 - **A screenshot whose PNG bytes are its baseline's passes without being decoded or compared.**
   When the same browser renders the same page, Playwright's screenshot is usually byte for byte
   the baseline, and the assertion's cost was almost all PNG decoding: about 107 ms of a 1920×1080
