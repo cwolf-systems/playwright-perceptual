@@ -12,6 +12,14 @@ export interface ResolvedCompareOptions {
   readonly ignoreRounding: boolean;
 }
 
+/** Throws `InvalidOptionError` if an option is out of range. */
+export function validateCompareOptions(options: CompareOptions): void {
+  const { maxDeltaE } = options;
+  if (maxDeltaE !== undefined && !(maxDeltaE >= 0)) {
+    throw new InvalidOptionError('maxDeltaE', maxDeltaE, 'a number ≥ 0');
+  }
+}
+
 /**
  * Fills in the comparison options' defaults. `shiftDetector` says whether a shift detector is in
  * use at all: a comparator built with the shift detector set to `null` has none.
@@ -20,8 +28,8 @@ export function resolveCompareOptions(
   options: CompareOptions = {},
   { shiftDetector = true } = {},
 ): ResolvedCompareOptions {
+  validateCompareOptions(options);
   const maxDeltaE = options.maxDeltaE ?? DEFAULT_MAX_DELTA_E;
-  if (!(maxDeltaE >= 0)) throw new InvalidOptionError('maxDeltaE', maxDeltaE, 'a number ≥ 0');
   const ignoreShifts = options.ignoreShifts ?? DEFAULT_IGNORE_SHIFTS;
   return {
     maxDeltaE,

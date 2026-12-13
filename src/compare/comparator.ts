@@ -1,7 +1,6 @@
 import { deltaE2000 } from '../color/ciede2000.js';
 import { rgbToLab } from '../color/cielab.js';
 import { ROUNDING_LEVELS, withinLevels } from '../color/rgb.js';
-
 import { ImageSizeError, InvalidOptionError } from '../errors.js';
 import { isAntialiasedEitherWay } from '../image/antialiasing.js';
 import { assertRgbaImage, Raster } from '../image/raster.js';

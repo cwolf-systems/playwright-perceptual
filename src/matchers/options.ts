@@ -1,5 +1,5 @@
 import { PerceptualComparator } from '../compare/comparator.js';
-import { resolveCompareOptions } from '../compare/options.js';
+import { validateCompareOptions } from '../compare/options.js';
 import type { CompareOptions, ImageComparator } from '../compare/types.js';
 import { InvalidOptionError } from '../errors.js';
 import { validateTolerance } from '../snapshot/tolerance.js';
@@ -57,7 +57,7 @@ export function resolveMatcherOptions<
   refuseReplacedOptions(defaults, defaults.comparator);
   refuseReplacedOptions(overrides, overrides.comparator ?? defaults.comparator);
   const options = { ...defaults, ...overrides };
-  resolveCompareOptions(options);
+  validateCompareOptions(options);
   validateTolerance(options);
   const { within, timeout } = options;
   if (within !== undefined && !(within >= 0 && within <= 1)) {

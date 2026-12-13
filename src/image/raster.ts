@@ -1,5 +1,5 @@
 import { overWhite, pack } from '../color/rgb.js';
-import { InvalidImageError } from '../errors.js';
+import { InvalidImageError, type ImageRole } from '../errors.js';
 import type { Pixels, RgbaImage } from './types.js';
 
 const CHANNELS = 4;
@@ -10,7 +10,7 @@ const OPAQUE = 255;
  * that many RGBA pixels. Pixels past the end of short data would otherwise read as black in both
  * images, and so as unchanged. `role` names the image in the error.
  */
-export function assertRgbaImage(image: RgbaImage, role: string): void {
+export function assertRgbaImage(image: RgbaImage, role: ImageRole): void {
   const { width, height, data } = image;
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 0 || height < 0) {
     throw new InvalidImageError(role, `its size, ${width}×${height}, is not in whole pixels ≥ 0`);
@@ -38,7 +38,7 @@ export class Raster implements Pixels {
   /** Throws `InvalidImageError`, naming the image by `role`, if its data doesn't fit its size. */
   constructor(
     private readonly image: RgbaImage,
-    role = 'image',
+    role: ImageRole = 'image',
   ) {
     assertRgbaImage(image, role);
     this.width = image.width;

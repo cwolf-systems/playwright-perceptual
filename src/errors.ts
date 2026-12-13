@@ -30,13 +30,15 @@ export class ImageSizeError extends PerceptualError {
   }
 }
 
+/** Which image an `InvalidImageError` is about: `image` when it isn't one of a pair. */
+export type ImageRole = 'expected' | 'actual' | 'image';
+
 /** An image whose size or data can't be RGBA pixels: its pixels can't be read as it claims. */
 export class InvalidImageError extends PerceptualError {
   override name = 'InvalidImageError';
 
   constructor(
-    /** Which image: `expected`, `actual` or `image`. */
-    readonly role: string,
+    readonly role: ImageRole,
     readonly reason: string,
   ) {
     super(`The ${role} image is invalid: ${reason}`);

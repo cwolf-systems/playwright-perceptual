@@ -148,6 +148,7 @@ describe('captureStable at the deadline', () => {
   it('lets any other error through, even at the deadline', async () => {
     const time = fakeTime();
     let n = 0;
+    let failure: unknown = new Error('Page closed');
     const source = {
       timeoutMs: 1_000,
       capture: () => {
@@ -156,7 +157,6 @@ describe('captureStable at the deadline', () => {
         return n++ < 2 ? Promise.resolve(shade(n * 10)) : Promise.reject(failure);
       },
     };
-    let failure: unknown = new Error('Page closed');
     await expect(captureStable(source, exact, null, time.wait, time.now)).rejects.toThrow(
       'Page closed',
     );

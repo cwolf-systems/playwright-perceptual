@@ -64,7 +64,7 @@ console.log('|---|---|---|');
 const comparator = new PerceptualComparator();
 for (const [width, height] of SIZES) {
   const image = scene(width, height);
-  // Default filtering, as Playwright's screenshots and pngjs's defaults give, and one other.
+  // pngjs's default filtering, and one other.
   const baseline = encode(image);
   const reencoded = encode(image, { filterType: 1 });
   if (reencoded.equals(baseline)) throw new Error('The re-encoded PNG should differ in its bytes');
