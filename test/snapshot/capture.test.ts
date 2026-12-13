@@ -71,3 +71,98 @@ describe('captureStable', () => {
     expect(Math.max(...pauses)).toBeLessThanOrEqual(30);
   });
 });
+
+describe('captureStable at the deadline', () => {
+  /** A clock that moves only when told: by each wait, and by each screenshot's own time. */
+  function fakeTime() {
+    let time = 0;
+    return {
+      now: () => time,
+      wait: (ms: number) => {
+        time += ms;
+        return Promise.resolve();
+      },
+      pass: (ms: number) => {
+        time += ms;
+      },
+    };
+  }
+
+  class TimeoutError extends Error {
+    override name = 'TimeoutError';
+  }
+
+  /** A page that changes on every screenshot, each taking `costMs`, which times out as Playwright does. */
+  function flickering(time: ReturnType<typeof fakeTime>, costMs: number, timeoutMs: number) {
+    let n = 0;
+    const timeouts: number[] = [];
+    return {
+      timeouts,
+      source: {
+        timeoutMs,
+        capture: (timeout: number) => {
+          timeouts.push(timeout);
+          if (timeout < costMs) {
+            time.pass(timeout);
+            return Promise.reject(new TimeoutError(`Timeout ${timeout}ms exceeded.`));
+          }
+          time.pass(costMs);
+          return Promise.resolve(shade((n++ % 2) * 10));
+        },
+      },
+    };
+  }
+
+  it('never starts a screenshot with no time left', async () => {
+    const time = fakeTime();
+    const page = flickering(time, 0, 1_000);
+    const capture = await captureStable(page.source, exact, null, time.wait, time.now);
+    expect(capture.kind).toBe('unstable');
+    expect(page.timeouts.every((timeout) => timeout > 0)).toBe(true);
+  });
+
+  it('reports the last two screenshots when one runs out of time at the deadline', async () => {
+    const time = fakeTime();
+    const page = flickering(time, 350, 1_000);
+    const capture = await captureStable(page.source, exact, null, time.wait, time.now);
+    expect(capture).toMatchObject({ kind: 'unstable', attempts: 2 });
+    expect(page.timeouts).toEqual([1_000, 650, 200]);
+  });
+
+  it('stops as soon as two screenshots differ at the deadline', async () => {
+    const time = fakeTime();
+    const page = flickering(time, 500, 1_000);
+    const capture = await captureStable(page.source, exact, null, time.wait, time.now);
+    expect(capture).toMatchObject({ kind: 'unstable', attempts: 2 });
+    expect(page.timeouts).toEqual([1_000, 500]);
+  });
+
+  it('lets a timeout through when there are not yet two screenshots to show', async () => {
+    const time = fakeTime();
+    const page = flickering(time, 600, 1_000);
+    await expect(captureStable(page.source, exact, null, time.wait, time.now)).rejects.toThrow(
+      TimeoutError,
+    );
+  });
+
+  it('lets any other error through, even at the deadline', async () => {
+    const time = fakeTime();
+    let n = 0;
+    const source = {
+      timeoutMs: 1_000,
+      capture: () => {
+        time.pass(400);
+        // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- as a page script can
+        return n++ < 2 ? Promise.resolve(shade(n * 10)) : Promise.reject(failure);
+      },
+    };
+    let failure: unknown = new Error('Page closed');
+    await expect(captureStable(source, exact, null, time.wait, time.now)).rejects.toThrow(
+      'Page closed',
+    );
+    // Rejected with something other than an Error, as a script can.
+    failure = 'closed';
+    n = 0;
+    await expect(captureStable(source, exact, null, time.wait, time.now)).rejects.toBe('closed');
+  });
+});

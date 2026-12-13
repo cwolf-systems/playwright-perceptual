@@ -31,6 +31,9 @@ export type Capture =
 
 export type Wait = (ms: number) => Promise<void>;
 
+/** The time now, in milliseconds. */
+export type Clock = () => number;
+
 /** Pauses after each capture, as Playwright's own loop makes; the last one repeats. */
 const PAUSES_MS = [0, 100, 250, 500, 1000] as const;
 
@@ -40,22 +43,42 @@ const sleep: Wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const agrees = (judgement: Judgement): boolean => judgement.kind === 'compared' && judgement.agrees;
 
+/** Playwright's error for an action that ran out of time. */
+const isTimeout = (error: unknown): boolean =>
+  error instanceof Error && error.name === 'TimeoutError';
+
+/** The last two screenshots, which differed, and how. */
+type Unstable = Extract<Capture, { kind: 'unstable' }>;
+
 /**
  * Captures until two consecutive screenshots agree, mirroring `toHaveScreenshot`: the first
  * capture is accepted at once if it already matches the baseline, which skips the second capture
  * on the common, passing path.
+ *
+ * Screenshots that are still changing at the deadline are reported as unstable, with the last
+ * two: no screenshot is started with no time left, and one that runs out of time is not taken
+ * for a failure of its own once two have been compared.
  */
 export async function captureStable(
   source: ScreenshotSource,
   judge: Judge,
   baseline: RgbaImage | null,
   wait: Wait = sleep,
+  now: Clock = Date.now,
 ): Promise<Capture> {
-  const deadline = Date.now() + source.timeoutMs;
-  const remaining = (): number => Math.max(0, deadline - Date.now());
+  const deadline = now() + source.timeoutMs;
+  const remaining = (): number => Math.max(0, deadline - now());
   let previous: Shot | null = null;
+  let unstable: Unstable | null = null;
   for (let attempts = 1; ; attempts++) {
-    const png = await source.capture(remaining());
+    if (unstable !== null && remaining() === 0) return unstable;
+    let png: Buffer;
+    try {
+      png = await source.capture(remaining());
+    } catch (error) {
+      if (unstable !== null && isTimeout(error) && remaining() === 0) return unstable;
+      throw error;
+    }
     const shot: Shot = { png, image: decodePng(png, 'screenshot') };
     if (previous === null) {
       if (baseline !== null && agrees(judge(baseline, shot.image))) {
@@ -64,7 +87,8 @@ export async function captureStable(
     } else {
       const last = judge(previous.image, shot.image);
       if (agrees(last)) return { kind: 'stable', shot, attempts };
-      if (remaining() === 0) return { kind: 'unstable', shot, previous, last, attempts };
+      unstable = { kind: 'unstable', shot, previous, last, attempts };
+      if (remaining() === 0) return unstable;
     }
     previous = shot;
     await wait(Math.min(pauseAfter(attempts), remaining()));

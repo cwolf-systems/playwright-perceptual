@@ -70,6 +70,13 @@
 - Migration: an image built with the wrong width, height or data length now fails loudly. Check
   that `data.length` is `width * height * 4`. `InvalidImageError` is exported, with `role`
   (`expected` or `actual`) and `reason`.
+- **A page that never settles fails with "Screenshots kept changing"**, and the last two
+  screenshots and their diff, as the workflow means it to. Before, the last screenshot was usually
+  started with the time nearly gone, and the assertion failed with Playwright's own
+  `page.screenshot: Timeout 1ms exceeded.` and no images, in every run tried in Chromium, Firefox
+  and WebKit. No screenshot is now started with no time left, and one that runs out of time once
+  two have been compared ends the wait as unstable. Any other error, or a timeout before two
+  screenshots exist, is thrown as before.
 - A failure message for an image with no pixels gave its share of changed pixels as `NaN%`; it is
   `0.00%`.
 

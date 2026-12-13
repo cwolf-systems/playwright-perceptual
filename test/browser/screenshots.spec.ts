@@ -64,3 +64,24 @@ test('suites set defaults, and an assertion can bring its own comparator', async
   await expect(page).toMatchPerceptually('gradient-tolerant', { comparator: counting });
   expect(calls).toBeGreaterThan(0);
 });
+
+test('a page that never settles fails as unstable, with the last two screenshots', async ({
+  page,
+}, testInfo) => {
+  // A colour that changes on every frame and every few milliseconds, from script: disabling
+  // animations doesn't stop it. The matcher waits two frames before each screenshot, so any two
+  // screenshots, and the baseline and the first, are at least two steps apart; each step moves
+  // every channel by tens of levels.
+  await page.setContent(
+    '<body style="margin: 0"><div id="box" style="width: 320px; height: 200px"></div><script>' +
+      'let n = 0;' +
+      'const step = () => { n++; box.style.background = `rgb(${(n * 37) % 256}, ${(n * 101) % 256}, ${(n * 53) % 256})`; };' +
+      'setInterval(step, 4);' +
+      '(function frame() { step(); requestAnimationFrame(frame); })();' +
+      '</script></body>',
+  );
+  await saveBaseline(page, testInfo, 'never-settles');
+  await expect(async () => {
+    await expect(page).toMatchPerceptually('never-settles', { timeout: 1_500 });
+  }).rejects.toThrow(/Screenshots kept changing for 1500 ms\.\nThe last two:\n/);
+});
