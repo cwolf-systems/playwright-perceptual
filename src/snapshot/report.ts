@@ -1,6 +1,8 @@
 import type { Comparison } from '../compare/types.js';
 
-const percent = (part: number, whole: number): string => `${((part / whole) * 100).toFixed(2)}%`;
+/** `part` as a share of `whole`; an image with no pixels has none changed. */
+const percent = (part: number, whole: number): string =>
+  `${(whole === 0 ? 0 : (part / whole) * 100).toFixed(2)}%`;
 
 /** How a comparison came out, for failure messages. */
 export function describeComparison(comparison: Comparison): string {

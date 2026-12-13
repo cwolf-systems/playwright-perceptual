@@ -43,6 +43,8 @@
 - Migration: an image built with the wrong width, height or data length now fails loudly. Check
   that `data.length` is `width * height * 4`. `InvalidImageError` is exported, with `role`
   (`expected` or `actual`) and `reason`.
+- A failure message for an image with no pixels gave its share of changed pixels as `NaN%`; it is
+  `0.00%`.
 
 ## 0.3.0 (2026-11-28)
 

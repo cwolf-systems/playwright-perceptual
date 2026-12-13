@@ -16,6 +16,11 @@ describe('report', () => {
     );
   });
 
+  it('gives an image with no pixels a share of 0%, not NaN', () => {
+    const comparison = { width: 0, height: 0, differing: 0, notes: [] };
+    expect(describeComparison(comparison)).toBe('0 pixels (0.00% of the image) changed.');
+  });
+
   it('describes a change of size', () => {
     expect(describeSize({ width: 6, height: 4 }, { width: 4, height: 4 })).toBe(
       'Expected an image 6×4, got 4×4.',
