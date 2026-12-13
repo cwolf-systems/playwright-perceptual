@@ -20,6 +20,8 @@ import { cpus } from 'node:os';
 import { performance } from 'node:perf_hooks';
 import { PNG } from 'pngjs';
 import { decodePng, PerceptualComparator } from '../dist/index.js';
+// The diff image is encoded as the package encodes it; the inputs stand in for Playwright's.
+import { encodePng as encodeDiff } from '../dist/image/png.js';
 import { changed, scene } from './scenes.mjs';
 
 const RUNS = 7;
@@ -70,7 +72,7 @@ for (const [width, height] of SIZES) {
     });
     const stopping = median(() => comparator.compare(baseline, shot, ALLOWED));
     const stable = median(() => comparator.compare(shot, shot, ALLOWED));
-    const diff = median(() => encodePng(comparator.diff(baseline, shot).diff));
+    const diff = median(() => encodeDiff(comparator.diff(baseline, shot).diff));
     const full = median(() => comparator.compare(baseline, shot));
     const toMatch = decode + 2 * stopping + stable + diff;
     const separate = toMatch - stopping + full;
