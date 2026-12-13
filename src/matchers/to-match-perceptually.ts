@@ -1,4 +1,3 @@
-import { test } from '@playwright/test';
 import type {
   ExpectMatcherState,
   Locator,
@@ -9,13 +8,11 @@ import type {
 } from '@playwright/test';
 import { CAPTURE_DEFAULTS } from '../defaults.js';
 import { expectDifference, matchSnapshot } from '../snapshot/match.js';
-import { updateModeOf } from '../snapshot/policy.js';
-import { FileSnapshotStore } from '../snapshot/store.js';
 import type { MatcherDefaults, PerceptualScreenshotOptions, ToMatchPerceptually } from './types.js';
+import { envFromTestInfo } from './env.js';
 import { comparatorFor } from './shared.js';
 
 const NAME = 'toMatchPerceptually';
-const PNG = /\.png$/i;
 
 const isPage = (target: Page | Locator): target is Page => 'mainFrame' in target;
 
@@ -72,16 +69,7 @@ export function createToMatchPerceptually(defaults: MatcherDefaults): ToMatchPer
     overrides: PerceptualScreenshotOptions = {},
   ): Promise<MatcherReturnType> {
     const options = { ...defaults, ...overrides };
-    const testInfo = test.info();
-    const stem = name.replace(PNG, '');
-    const store = new FileSnapshotStore(
-      {
-        baseline: testInfo.snapshotPath(`${stem}.png`, { kind: 'screenshot' }),
-        outputPrefix: testInfo.outputPath(stem),
-        attachmentName: stem,
-      },
-      (attachment, path) => testInfo.attach(attachment, { path, contentType: 'image/png' }),
-    );
+    const { store, mode, announce } = envFromTestInfo(name);
     const comparator = comparatorFor(options);
     const capture = screenshotOf(target, options);
     const hint = this.utils.matcherHint(NAME, undefined, name, { isNot: this.isNot });
@@ -109,10 +97,9 @@ export function createToMatchPerceptually(defaults: MatcherDefaults): ToMatchPer
       store,
       comparator,
       tolerance: options,
-      mode: updateModeOf(testInfo.config.updateSnapshots, testInfo.config.version),
+      mode,
     });
-    // Playwright announces regenerated snapshots on the console; do the same.
-    if (result.pass && result.wroteBaseline) console.log(`${store.location} updated.`);
+    if (result.pass && result.wroteBaseline) announce(`${store.location} updated.`);
     return {
       pass: result.pass,
       name: NAME,

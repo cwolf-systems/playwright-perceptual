@@ -21,8 +21,9 @@ src/
 Each folder keeps its shared types in its own `types.ts`, and `index.ts` re-exports the public
 ones; there are no other barrels. Imports point up the list, from `matchers/` down to `color/`.
 `color/` knows nothing of images, `compare/` nothing of Playwright, and `snapshot/` only sees an
-`ImageComparator`, a `ScreenshotSource` and a `SnapshotStore`. Only `matchers/` imports
-`@playwright/test` at runtime.
+`ImageComparator`, a `ScreenshotSource` and a `SnapshotStore`. Only `matchers/env.ts` imports
+`@playwright/test` at runtime: it turns the running test into a `SnapshotStore` and an update
+mode.
 
 ## Positions
 
