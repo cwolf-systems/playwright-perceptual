@@ -12,7 +12,7 @@ import { decodePng } from '../image/png.js';
 import { matchSnapshot } from '../snapshot/match.js';
 import { updateModeOf } from '../snapshot/policy.js';
 import { FileSnapshotStore } from '../snapshot/store.js';
-import { allowedDiffPixels } from '../snapshot/tolerance.js';
+import { judgeWith } from '../snapshot/tolerance.js';
 import type { MatcherDefaults, PerceptualScreenshotOptions, ToMatchPerceptually } from './types.js';
 import { comparatorFor } from './shared.js';
 
@@ -103,9 +103,8 @@ export function createToMatchPerceptually(defaults: MatcherDefaults): ToMatchPer
       }
       const expected = decodePng(baseline, store.location);
       const actual = decodePng(await capture(timeoutMs), 'screenshot');
-      const sameSize = expected.width === actual.width && expected.height === actual.height;
-      const allowed = allowedDiffPixels(options, expected.width * expected.height);
-      const same = sameSize && comparator.compare(expected, actual, allowed).differing <= allowed;
+      const judgement = judgeWith(comparator, options)(expected, actual);
+      const same = judgement.kind === 'compared' && judgement.agrees;
       return {
         pass: same,
         name: NAME,
