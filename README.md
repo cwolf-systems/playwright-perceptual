@@ -70,7 +70,8 @@ Pixels read back from a canvas compare the same way:
 
 ## Development
 
-Node 20.19 or later.
+Node 22.12 or later (`.nvmrc` pins 22): the test tools need it. The package itself runs on Node
+20.19 or later.
 
 ```bash
 npm ci
