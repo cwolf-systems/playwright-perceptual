@@ -1,5 +1,5 @@
 import { blue, green, red, ROUNDING_LEVELS } from '../color/rgb.js';
-import type { Pixels } from './types.js';
+import type { NoiseDetector, Pixels } from './types.js';
 
 // Content moved by less than a pixel keeps its colour: over a box, each channel's total changes
 // only by what the move carries across the box's border. A real change, such as a tint, a fainter
@@ -145,7 +145,8 @@ class TileCache {
   }
 }
 
-const tiles = new TileCache();
+/** The cache behind `isShifted` and `conserved`, shared by every call to them. */
+const shared = new TileCache();
 
 /**
  * Whether, in every channel, `to`'s total over `box` around (x, y) lies within what a move of
@@ -184,20 +185,46 @@ function moved(from: Tile, to: Tile, box: Box, x: number, y: number): boolean {
  * rounding.
  */
 export function conserved(image: Pixels, other: Pixels, x: number, y: number): boolean {
-  const before = tiles.tile(image, x, y);
-  const after = tiles.tile(other, x, y);
-  return BOXES.every((box) => moved(before, after, box, x, y) || moved(after, before, box, x, y));
+  return conservedIn(shared.tile(image, x, y), shared.tile(other, x, y), x, y);
 }
 
-/** Whether pixel (x, y) differs only because content moved by less than a pixel. */
-export function isShifted(image: Pixels, other: Pixels, x: number, y: number): boolean {
+function conservedIn(before: Tile, after: Tile, x: number, y: number): boolean {
+  for (const box of BOXES) {
+    if (!moved(before, after, box, x, y) && !moved(after, before, box, x, y)) return false;
+  }
+  return true;
+}
+
+/** `isShifted` with the tiles it reads taken from `tiles`, each looked up once. */
+function shifted(tiles: TileCache, image: Pixels, other: Pixels, x: number, y: number): boolean {
   const before = tiles.tile(image, x, y);
   const after = tiles.tile(other, x, y);
   // The pixel both ways round, so a colour that appears or goes away is not a move. A colour
   // that went away from content of high contrast is sometimes a move too, and is then refused.
   return (
-    conserved(image, other, x, y) &&
+    conservedIn(before, after, x, y) &&
     moved(before, after, PIXEL, x, y) &&
     moved(after, before, PIXEL, x, y)
   );
+}
+
+/**
+ * Whether pixel (x, y) differs only because content moved by less than a pixel.
+ *
+ * It keeps the tiles it filters for each image in a cache shared by every call, so an image must
+ * not change between calls, and calls should go row by row. For pixels that change, or for
+ * images judged at once from several places, use `createShiftDetector`.
+ */
+export function isShifted(image: Pixels, other: Pixels, x: number, y: number): boolean {
+  return shifted(shared, image, other, x, y);
+}
+
+/**
+ * A shift detector with a tile cache of its own, as `isShifted` judges: for one pair of images,
+ * unchanged while judged, row by row. The comparator makes one for each comparison, so its tiles
+ * go when the comparison is done.
+ */
+export function createShiftDetector(): NoiseDetector {
+  const tiles = new TileCache();
+  return (image, other, x, y) => shifted(tiles, image, other, x, y);
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Raster } from '../../src/image/raster.js';
-import { conserved, isShifted } from '../../src/image/shift.js';
-import type { RgbaImage } from '../../src/image/types.js';
+import { conserved, createShiftDetector, isShifted } from '../../src/image/shift.js';
+import type { Pixels, RgbaImage } from '../../src/image/types.js';
 import { setPixel, solid, type Rgba } from '../helpers.js';
 
 const WHITE: Rgba = [255, 255, 255, 255];
@@ -477,5 +477,31 @@ describe('isShifted, on a band of new colour one pixel wide', () => {
     ] as const) {
       expect(shiftedPixels(card(from), card(to))).toBe(0);
     }
+  });
+});
+
+describe('createShiftDetector', () => {
+  it('judges every pixel as isShifted does', () => {
+    const expected = new Raster(columns([0, 0, 64, 192, 255, 255, 40, 90]));
+    const actual = new Raster(columns([0, 0, 32, 160, 255, 255, 60, 90]));
+    const detect = createShiftDetector();
+    for (let y = 0; y < 5; y++) {
+      for (let x = 0; x < 8; x++) {
+        expect(detect(expected, actual, x, y)).toBe(isShifted(expected, actual, x, y));
+      }
+    }
+  });
+
+  it('keeps tiles of its own, so a fresh one sees an image that has since changed', () => {
+    // One flat grey, which a later call finds much lighter.
+    const flat = (level: number) => ({ width: 8, height: 8, rgbAt: () => level * 0x010101 });
+    const before: Pixels = flat(100);
+    const after = flat(100);
+    expect(isShifted(before, after, 4, 4)).toBe(true);
+    expect(createShiftDetector()(before, after, 4, 4)).toBe(true);
+    after.rgbAt = () => 140 * 0x010101;
+    // The shared cache behind isShifted still holds the tiles from before the change.
+    expect(isShifted(before, after, 4, 4)).toBe(true);
+    expect(createShiftDetector()(before, after, 4, 4)).toBe(false);
   });
 });

@@ -9,7 +9,7 @@ export {
 } from './errors.js';
 export { isAntialiased } from './image/antialiasing.js';
 export { decodePng } from './image/png.js';
-export { isShifted } from './image/shift.js';
+export { createShiftDetector, isShifted } from './image/shift.js';
 export { createPerceptualMatchers, perceptualMatchers } from './matchers/create.js';
 export { matchSnapshot, type MatchRequest, type MatchResult } from './snapshot/match.js';
 export type { Artifact, ScreenshotSource, SnapshotStore } from './snapshot/ports.js';

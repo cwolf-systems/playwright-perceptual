@@ -36,6 +36,12 @@
   a failure message, exactly will see the new fields and the new line. The types `Peak` and
   `PixelBox` are exported.
 
+- **`createShiftDetector()`** returns a shift detector, as `isShifted` judges, with a tile cache
+  of its own. `isShifted` keeps one cache shared by every call, so a `Pixels` object that changes
+  between calls can get an answer from its old tiles; a fresh detector can't. The comparator now
+  makes one for each comparison, so its tiles go when the comparison does. Verdicts are
+  unchanged.
+
 ### Changed
 
 - **The matchers check their options once, at the start of each assertion**, and refuse two
