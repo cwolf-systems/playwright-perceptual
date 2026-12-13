@@ -1,0 +1,53 @@
+{
+  "$comment": "Every module in src/, lowest layer first. A module imports only modules in lower layers, and only through their surface. eslint.config.js makes this a lint rule, and test/architecture.test.ts checks this list against src/. See ARCHITECTURE.md.",
+  "modules": [
+    {
+      "name": "color",
+      "layer": 0,
+      "surface": "src/color/index.ts",
+      "role": "packed RGB, sRGB to CIELAB, CIEDE2000"
+    },
+    {
+      "name": "errors",
+      "layer": 0,
+      "surface": "src/errors.ts",
+      "role": "PerceptualError and one subclass per failure"
+    },
+    {
+      "name": "image",
+      "layer": 1,
+      "surface": "src/image/index.ts",
+      "role": "pixel access, PNG decoding, the anti-aliasing and shift detectors"
+    },
+    {
+      "name": "compare",
+      "layer": 2,
+      "surface": "src/compare/index.ts",
+      "role": "PerceptualComparator, its options, histogram and diff image, failure wording"
+    },
+    {
+      "name": "snapshot",
+      "layer": 3,
+      "surface": "src/snapshot/index.ts",
+      "role": "the toHaveScreenshot workflow: allowance, stable capture, update policy, storage"
+    },
+    {
+      "name": "matchers",
+      "layer": 4,
+      "surface": "src/matchers/index.ts",
+      "role": "the two matchers, their defaults and the factory that builds them"
+    },
+    {
+      "name": "core",
+      "layer": 4,
+      "surface": "src/core.ts",
+      "role": "the ./core entry point: the public API without the matchers, which it must not load"
+    },
+    {
+      "name": "index",
+      "layer": 5,
+      "surface": "src/index.ts",
+      "role": "the main entry point: ./core and the matchers"
+    }
+  ]
+}

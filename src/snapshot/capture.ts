@@ -1,6 +1,5 @@
-import { decodePng } from '../image/png.js';
-import type { Comparison } from '../compare/types.js';
-import type { RgbaImage } from '../image/types.js';
+import { decodePng, type RgbaImage } from '../image/index.js';
+import type { Comparison } from '../compare/index.js';
 import type { ScreenshotSource } from './ports.js';
 
 export interface Shot {

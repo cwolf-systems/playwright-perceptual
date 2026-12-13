@@ -1,5 +1,5 @@
-import type { ColorDifference } from '../color/types.js';
-import type { NoiseDetector, RgbaImage } from '../image/types.js';
+import type { ColorDifference } from '../color/index.js';
+import type { NoiseDetector, RgbaImage } from '../image/index.js';
 
 export interface CompareOptions {
   /** Largest ΔE00 a pixel can have and still count as unchanged. */

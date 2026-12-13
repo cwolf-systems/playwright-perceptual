@@ -1,4 +1,4 @@
-import { blue, green, red, ROUNDING_LEVELS, withinLevels } from '../color/rgb.js';
+import { blue, green, red, ROUNDING_LEVELS, withinLevels } from '../color/index.js';
 import type { Pixels } from './types.js';
 
 // Anti-aliasing detection after Vyšniauskas (2009), "Anti-aliased Pixel and Intensity Slope

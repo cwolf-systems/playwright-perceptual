@@ -1,4 +1,4 @@
-import { overWhite, pack } from '../color/rgb.js';
+import { overWhite, pack } from '../color/index.js';
 import { InvalidImageError, type ImageRole } from '../errors.js';
 import type { Pixels, RgbaImage } from './types.js';
 

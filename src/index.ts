@@ -2,7 +2,7 @@
 export * from './core.js';
 
 // Matchers: the factory, a ready-made set, and their option and function types.
-export { createPerceptualMatchers, perceptualMatchers } from './matchers/create.js';
+export { createPerceptualMatchers, perceptualMatchers } from './matchers/index.js';
 export type {
   CaptureOptions,
   ComparatorOption,
@@ -12,4 +12,4 @@ export type {
   PerceptualScreenshotOptions,
   ToBePerceptuallyNear,
   ToMatchPerceptually,
-} from './matchers/types.js';
+} from './matchers/index.js';
