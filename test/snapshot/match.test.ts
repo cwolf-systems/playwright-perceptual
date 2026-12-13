@@ -213,6 +213,13 @@ describe('matchSnapshot', () => {
     expect(store.baseline).toEqual(RED);
   });
 
+  it('decodes neither image when the screenshot is byte for byte its baseline', async () => {
+    // Bytes that aren't a PNG: decoding either would throw.
+    const bytes = Buffer.from('not a png');
+    const result = await run(new MemoryStore(bytes), 'default', [Buffer.from(bytes)]);
+    expect(result).toMatchObject({ pass: true, message: 'The screenshot matches its baseline.' });
+  });
+
   it('matches a screenshot byte for byte its baseline without decoding or comparing', async () => {
     let compares = 0;
     const comparator = new PerceptualComparator();
