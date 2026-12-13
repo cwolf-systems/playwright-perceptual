@@ -14,6 +14,7 @@ import type {
   DiffedComparison,
   ImageComparator,
   PerceptualComparison,
+  PixelCount,
 } from './types.js';
 import type { NoiseDetector, RgbaImage } from '../image/types.js';
 import { DiffImage } from './diff-image.js';
@@ -34,6 +35,9 @@ const HASH = 0x9e3779b1;
 const PAIR_HASH = 0x85ebca6b;
 const PAIR_KEY_SHIFT = 2 ** 24;
 const slot = (key: number): number => Math.imul(key, HASH) >>> (32 - CACHE_BITS);
+
+const COMPLETE: PixelCount = { kind: 'complete' };
+const STOPPED: PixelCount = { kind: 'stopped' };
 
 /** A detector asked both ways round: expected against actual, then actual against expected. */
 const bothWays =
@@ -194,7 +198,7 @@ export class PerceptualComparator implements ImageComparator {
       deltaE,
       peak: tally.peak(),
       bounds: tally.bounds(),
-      exceeded: tally.differing > limit,
+      count: tally.differing > limit ? STOPPED : COMPLETE,
     };
     return { ...findings, notes: notes(this.options.maxDeltaE, findings) };
   }

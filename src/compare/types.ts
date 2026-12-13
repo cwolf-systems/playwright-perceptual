@@ -16,17 +16,20 @@ export interface CompareOptions {
   readonly ignoreRounding?: boolean;
 }
 
+/**
+ * Whether a comparison counted every pixel, or stopped once more than the limit asked of
+ * `compare` had changed: then `differing` is how many it had counted, and more may have changed.
+ */
+export type PixelCount = { readonly kind: 'complete' } | { readonly kind: 'stopped' };
+
 /** What any comparator reports. */
 export interface Comparison {
   readonly width: number;
   readonly height: number;
   /** Pixels that count as changed. */
   readonly differing: number;
-  /**
-   * Whether counting stopped once `differing` passed the limit asked of `compare`: more pixels may
-   * have changed. Absent or false when every pixel was compared.
-   */
-  readonly exceeded?: boolean;
+  /** Whether every pixel was counted. A comparator that always counts every one may leave it out. */
+  readonly count?: PixelCount;
   /** Lines for a failure message, after the count of changed pixels. */
   readonly notes: readonly string[];
 }
@@ -40,7 +43,8 @@ export interface DiffedComparison extends Comparison {
 export interface ImageComparator {
   /**
    * With `limit`, the comparator may stop counting once more than `limit` pixels have changed, as
-   * a verdict against that many allowed needs no more, and report the comparison as `exceeded`.
+   * a verdict against that many allowed needs no more, and report its count as
+   * `{ kind: 'stopped' }`.
    */
   compare(expected: RgbaImage, actual: RgbaImage, limit?: number): Comparison;
   /** Like `compare`, and also paints where the images differ. */
@@ -73,6 +77,7 @@ export interface PixelBox {
 
 /** What the perceptual comparator reports. */
 export interface PerceptualComparison extends Comparison {
+  readonly count: PixelCount;
   /** Pixels past `maxDeltaE`, excluding rounding, anti-aliasing and shifts. */
   readonly differing: number;
   /**

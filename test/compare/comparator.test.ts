@@ -201,10 +201,10 @@ describe('PerceptualComparator', () => {
   it('stops counting once past a limit, and says the statistics cover what it read', () => {
     const changed = solid(4, 4, [200, 40, 40, 255]);
     const stopped = new PerceptualComparator().compare(solid(4, 4, GREY), changed, 2);
-    expect(stopped).toMatchObject({ differing: 3, exceeded: true });
+    expect(stopped).toMatchObject({ differing: 3, count: { kind: 'stopped' } });
     expect(stopped.notes[0]).toMatch(/^Changed means ΔE00 above 1\. Over the pixels read before/);
     const full = new PerceptualComparator().compare(solid(4, 4, GREY), changed, 16);
-    expect(full).toMatchObject({ differing: 16, exceeded: false });
+    expect(full).toMatchObject({ differing: 16, count: { kind: 'complete' } });
   });
 
   it('refuses images of different sizes, and options out of range', () => {
@@ -274,7 +274,7 @@ describe('where the counted pixels are', () => {
   it('covers only the pixels read before counting stopped at a limit', () => {
     const changed = solid(4, 4, RED);
     const stopped = new PerceptualComparator().compare(solid(4, 4, GREY), changed, 2);
-    expect(stopped.exceeded).toBe(true);
+    expect(stopped.count).toEqual({ kind: 'stopped' });
     expect(stopped.bounds).toEqual({ x: 0, y: 0, width: 3, height: 1 });
     expect(stopped.peak).toMatchObject({ x: 0, y: 0 });
   });

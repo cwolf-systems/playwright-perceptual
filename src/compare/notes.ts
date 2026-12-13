@@ -9,8 +9,9 @@ export type Findings = Required<Omit<PerceptualComparison, 'notes'>>;
 
 /** Lines for a failure message after the count: ΔE00 statistics, where, and what was set aside. */
 export function notes(maxDeltaE: number, findings: Findings): string[] {
-  const { deltaE, rounded, antialiased, shifted, exceeded, peak, bounds } = findings;
-  const over = exceeded ? 'Over the pixels read before counting stopped' : 'Over all pixels';
+  const { deltaE, rounded, antialiased, shifted, count, peak, bounds } = findings;
+  const over =
+    count.kind === 'stopped' ? 'Over the pixels read before counting stopped' : 'Over all pixels';
   const lines = [
     `Changed means ΔE00 above ${maxDeltaE}. ${over}: median ${fixed(deltaE.median)}, p95 ${fixed(deltaE.p95)}, p99 ${fixed(deltaE.p99)}, max ${fixed(deltaE.max)}.`,
   ];
@@ -36,14 +37,15 @@ const percent = (part: number, whole: number): string =>
 
 /** How a comparison came out, for failure messages. */
 export function describeComparison(comparison: Comparison): string {
-  const { width, height, differing, exceeded, notes: lines } = comparison;
-  // Counting stops at the first pixel past the allowance: more pixels changed than the allowance.
-  const counted = exceeded ? differing - 1 : differing;
+  const { width, height, differing, count, notes: lines } = comparison;
+  // A count that stopped is a lower bound: at least `differing`, more than `differing - 1`.
+  const stopped = count?.kind === 'stopped';
+  const counted = stopped ? differing - 1 : differing;
   const share = percent(counted, width * height);
-  const count = exceeded
+  const line = stopped
     ? `More than ${counted} pixels (over ${share} of the image) changed; counting stopped there.`
     : `${counted} pixels (${share} of the image) changed.`;
-  return [count, ...lines].join('\n');
+  return [line, ...lines].join('\n');
 }
 
 export const describeSize = (
