@@ -41,8 +41,10 @@ is one table in `snapshot/policy.ts`, so it can be read and tested in one place.
 compared; an outcome is one of five situations. Switches over them are exhaustive, so a new case
 fails to compile until it is handled everywhere.
 
-**Errors are for misuse.** An invalid option, images of different sizes and an unreadable PNG
-throw subclasses of `PerceptualError`. A failed comparison is an assertion result, never an error.
+**Errors are for misuse.** An invalid option, an image whose data doesn't fit its size, images of
+different sizes and an unreadable PNG throw subclasses of `PerceptualError`. Images are checked
+where they enter, in `Raster`, so nothing past it reads beyond an image's data. A failed
+comparison is an assertion result, never an error.
 
 **The pixel loop is plain.** It runs once per pixel, millions of times a screenshot, so it uses
 index loops, typed arrays and packed integers, compares pixels as 32-bit words first, and caches

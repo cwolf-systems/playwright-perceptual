@@ -126,11 +126,11 @@ export class PerceptualComparator implements ImageComparator {
     diff: DiffImage | null,
     limit: number,
   ): PerceptualComparison {
-    if (expectedImage.width !== actualImage.width || expectedImage.height !== actualImage.height) {
+    const expected = new Raster(expectedImage, 'expected');
+    const actual = new Raster(actualImage, 'actual');
+    if (expected.width !== actual.width || expected.height !== actual.height) {
       throw new ImageSizeError(expectedImage, actualImage);
     }
-    const expected = new Raster(expectedImage);
-    const actual = new Raster(actualImage);
     const histogram = new Histogram(BIN_WIDTH, BIN_COUNT);
     const expectedWords = expected.words;
     const actualWords = actual.words;

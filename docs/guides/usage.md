@@ -63,7 +63,9 @@ Screenshot options (`animations`, `caret`, `scale`, `mask`, `maskColor`, `omitBa
 `style`, and for pages `clip` and `fullPage`) pass through to `screenshot()` with
 `toHaveScreenshot`'s defaults: animations disabled, caret hidden, CSS scale.
 
-Out-of-range options throw `InvalidOptionError`; an unreadable baseline throws `PngDecodeError`.
+Out-of-range options throw `InvalidOptionError`; an image whose data doesn't hold exactly its
+width × height RGBA pixels throws `InvalidImageError`; an unreadable baseline throws
+`PngDecodeError`.
 
 ## Choosing a tolerance
 

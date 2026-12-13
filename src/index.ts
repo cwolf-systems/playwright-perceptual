@@ -1,6 +1,12 @@
 export { deltaE2000, type Weights } from './color/ciede2000.js';
 export { compareImages, PerceptualComparator } from './compare/comparator.js';
-export { ImageSizeError, InvalidOptionError, PerceptualError, PngDecodeError } from './errors.js';
+export {
+  ImageSizeError,
+  InvalidImageError,
+  InvalidOptionError,
+  PerceptualError,
+  PngDecodeError,
+} from './errors.js';
 export { isAntialiased } from './image/antialiasing.js';
 export { decodePng } from './image/png.js';
 export { isShifted } from './image/shift.js';

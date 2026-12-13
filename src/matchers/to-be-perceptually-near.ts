@@ -1,6 +1,7 @@
 import type { ExpectMatcherState, MatcherReturnType } from '@playwright/test';
 import { DEFAULT_WITHIN, wholePixels } from '../defaults.js';
 import { InvalidOptionError } from '../errors.js';
+import { assertRgbaImage } from '../image/raster.js';
 import { describeComparison, describeSize } from '../snapshot/report.js';
 import type { RgbaImage } from '../image/types.js';
 import type { MatcherDefaults, PerceptualPixelOptions, ToBePerceptuallyNear } from './types.js';
@@ -22,6 +23,9 @@ export function createToBePerceptuallyNear(defaults: MatcherDefaults): ToBePerce
     if (!(within >= 0 && within <= 1)) {
       throw new InvalidOptionError('within', within, 'between 0 and 1');
     }
+    // Before the sizes are compared: an invalid image's size says nothing about its pixels.
+    assertRgbaImage(actual, 'actual');
+    assertRgbaImage(expected, 'expected');
 
     const hint = this.utils.matcherHint(NAME, undefined, undefined, { isNot: this.isNot });
     if (expected.width !== actual.width || expected.height !== actual.height) {
