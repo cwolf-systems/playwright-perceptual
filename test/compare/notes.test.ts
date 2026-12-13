@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeComparison, describeSize } from '../../src/snapshot/report.js';
+import { describeComparison, describeSize } from '../../src/compare/notes.js';
 
 describe('report', () => {
   it("gives the share of changed pixels, then the comparator's notes", () => {

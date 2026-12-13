@@ -5,7 +5,7 @@ import type { Tolerance, UpdateMode } from './types.js';
 import { captureStable, type Capture, type Judge, type Shot } from './capture.js';
 import { decide } from './policy.js';
 import type { Artifact, ScreenshotSource, SnapshotStore } from './ports.js';
-import { describeComparison, describeSize } from './report.js';
+import { describeComparison, describeSize } from '../compare/notes.js';
 import { judgeWith } from './tolerance.js';
 
 export interface MatchRequest {

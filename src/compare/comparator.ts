@@ -20,6 +20,7 @@ import type {
 import type { NoiseDetector, RgbaImage } from '../image/types.js';
 import { DiffImage } from './diff-image.js';
 import { Histogram } from './histogram.js';
+import { notes, type Findings } from './notes.js';
 
 // 0.01-wide bins keep percentiles to two decimals; sRGB colour differences stay under 128.
 const BIN_WIDTH = 0.01;
@@ -33,33 +34,6 @@ const HASH = 0x9e3779b1;
 const PAIR_HASH = 0x85ebca6b;
 const PAIR_KEY_SHIFT = 2 ** 24;
 const slot = (key: number): number => Math.imul(key, HASH) >>> (32 - CACHE_BITS);
-
-const fixed = (value: number): string => value.toFixed(2);
-
-/** A comparison's findings, every one set, before its notes are written. */
-type Findings = Required<Omit<PerceptualComparison, 'notes'>>;
-
-function notes(maxDeltaE: number, findings: Findings): string[] {
-  const { deltaE, rounded, antialiased, shifted, exceeded, peak, bounds } = findings;
-  const over = exceeded ? 'Over the pixels read before counting stopped' : 'Over all pixels';
-  const lines = [
-    `Changed means ΔE00 above ${maxDeltaE}. ${over}: median ${fixed(deltaE.median)}, p95 ${fixed(deltaE.p95)}, p99 ${fixed(deltaE.p99)}, max ${fixed(deltaE.max)}.`,
-  ];
-  if (peak && bounds) {
-    const right = bounds.x + bounds.width - 1;
-    const bottom = bounds.y + bounds.height - 1;
-    lines.push(
-      `Largest counted change: ΔE00 ${fixed(peak.deltaE)} at x ${peak.x}, y ${peak.y}. ` +
-        `Counted pixels lie within x ${bounds.x}–${right}, y ${bounds.y}–${bottom}.`,
-    );
-  }
-  if (rounded > 0) {
-    lines.push(`${rounded} pixels within one level in every channel were not counted.`);
-  }
-  if (antialiased > 0) lines.push(`${antialiased} anti-aliased pixels were not counted.`);
-  if (shifted > 0) lines.push(`${shifted} pixels shifted by less than a pixel were not counted.`);
-  return lines;
-}
 
 /** Compares images pixel by pixel by perceived colour difference. */
 export class PerceptualComparator implements ImageComparator {
