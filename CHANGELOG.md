@@ -13,6 +13,10 @@
 - **`toBePerceptuallyNear` with `.not` stops counting at its allowance**: a `.not` assertion whose
   pixels differ, as expected, no longer compares every pixel. Without `.not` it compares in full as
   before, since a failure's message needs the full count.
+- **A failure's diff image is painted about three times faster**: each pixel's four bytes are
+  written directly rather than through two arrays per pixel. Painting the diff image of an
+  unchanged 1920×1080 screenshot took about 60 ms and now takes about 18 ms, measured with
+  `bench/speed.mjs` on a busy machine (load average 6 to 7). The image is the same, byte for byte.
 - A custom `ImageComparator` sees `compare` called with a limit for every screenshot verdict, and a
   failing screenshot's message comes from its `diff`, which the interface describes as `compare`
   plus the painted image; a `diff` whose count or notes differ from `compare`'s now shows in the
