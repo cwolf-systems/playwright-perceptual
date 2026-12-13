@@ -4,8 +4,12 @@ import type { Artifact } from './store.js';
 // What to do with a screenshot in each update mode, as `toHaveScreenshot` behaves. Kept as data
 // so the whole policy can be read, and tested, in one place.
 
-/** What the stable screenshot turned out to be, relative to the baseline. */
-export type Situation = 'missing' | 'matching' | 'different' | 'resized' | 'unstable';
+/**
+ * What the stable screenshot turned out to be, relative to the baseline: or, when screenshots
+ * kept changing, whether the last two could be compared or differed in size.
+ */
+export type Situation =
+  'missing' | 'matching' | 'different' | 'resized' | 'unstable' | 'unstable-size';
 
 export interface Decision {
   readonly pass: boolean;
@@ -44,6 +48,14 @@ const POLICY: Readonly<Record<Situation, Readonly<Record<UpdateMode, Decision>>>
     all: UPDATE,
   },
   unstable: {
+    none: fail('actual', 'diff'),
+    default: fail('actual', 'diff'),
+    missing: fail('actual', 'diff'),
+    changed: fail('actual', 'diff'),
+    all: fail('actual', 'diff'),
+  },
+  // As unstable. Screenshots of different sizes have no diff image, so only the actual one is kept.
+  'unstable-size': {
     none: fail('actual', 'diff'),
     default: fail('actual', 'diff'),
     missing: fail('actual', 'diff'),

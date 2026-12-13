@@ -38,8 +38,9 @@ is one table in `snapshot/policy.ts`, so it can be read and tested in one place.
 `snapshot/match.ts` classifies an outcome, looks it up and carries out the decision.
 
 **Outcomes are unions.** A capture is matched, stable or unstable; a judgement is resized or
-compared; an outcome is one of five situations. Switches over them are exhaustive, so a new case
-fails to compile until it is handled everywhere.
+compared; an outcome is one of six situations, each carrying what its message and diff image
+need. Switches over them are exhaustive, so a new case fails to compile until it is handled
+everywhere.
 
 **Errors are for misuse.** An invalid option, an image whose data doesn't fit its size, images of
 different sizes and an unreadable PNG throw subclasses of `PerceptualError`. Images are checked
