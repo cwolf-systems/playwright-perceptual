@@ -11,7 +11,7 @@ export interface CompareOptions {
   /**
    * Skip pixels within one level of each other in every channel: rounding, not a change. Such a
    * pixel can reach ΔE00 2.45 in near-black greys. Defaults to on while shift tolerance is on,
-   * which in 0.1.0 skipped these pixels as shifts, and off when it is off.
+   * and off when it is off.
    */
   readonly ignoreRounding?: boolean;
 }
