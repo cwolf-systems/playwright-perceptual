@@ -5,9 +5,6 @@ import type { Pixels, RgbaImage } from './types.js';
 const CHANNELS = 4;
 const OPAQUE = 255;
 
-export const onEdge = (pixels: Pixels, x: number, y: number): boolean =>
-  x === 0 || y === 0 || x === pixels.width - 1 || y === pixels.height - 1;
-
 /**
  * Throws `InvalidImageError` unless `image` is whole pixels in size and its data holds exactly
  * that many RGBA pixels. Pixels past the end of short data would otherwise read as black in both
