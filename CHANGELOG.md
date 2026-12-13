@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Breaking
+
+- **`Comparison.exceeded` is replaced by `count`**, a `PixelCount`: `{ kind: 'complete' }`, or
+  `{ kind: 'stopped' }` when counting stopped once more than the limit asked of `compare` had
+  changed. A union of named cases reads, and narrows, more clearly than a boolean whose absence
+  meant something too. `count` is optional on `Comparison`, absent meaning complete, so a custom
+  comparator that never stops needs no change; it is always set on a `PerceptualComparison`.
+  Messages are unchanged.
+- Migration: a custom comparator that set `exceeded: true` sets `count: { kind: 'stopped' }`.
+  Code that read `exceeded` reads `count?.kind === 'stopped'`.
+
 ### Faster
 
 - **A failing `toMatchPerceptually` compares every pixel once, not twice.** Its failure message takes

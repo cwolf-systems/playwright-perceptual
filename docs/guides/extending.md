@@ -32,8 +32,9 @@ Anything that implements `ImageComparator` can replace the built-in comparison, 
 for a suite. A comparison reports the image size, how many pixels changed, and `notes`: lines that
 follow the count in a failure message. `compare` may be given a `limit`, the pixels allowed, when
 only the verdict is needed, as while the matcher waits for a stable screenshot; a comparator may
-then stop counting once more than `limit` pixels changed and set `exceeded`, or ignore it. A
-first screenshot whose PNG bytes are its baseline's is a match without a call to the comparator.
+then stop counting once more than `limit` pixels changed and report `count: { kind: 'stopped' }`
+with the pixels it had counted in `differing`, or ignore it and leave `count` out. A first
+screenshot whose PNG bytes are its baseline's is a match without a call to the comparator.
 
 ```ts
 import type { ImageComparator } from '@cwolf-systems/playwright-perceptual';

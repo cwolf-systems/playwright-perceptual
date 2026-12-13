@@ -10,7 +10,13 @@ describe('notes', () => {
   });
 
   it('says when counting stopped early', () => {
-    const comparison = { width: 10, height: 10, differing: 3, exceeded: true, notes: [] };
+    const comparison = {
+      width: 10,
+      height: 10,
+      differing: 3,
+      count: { kind: 'stopped' } as const,
+      notes: [],
+    };
     expect(describeComparison(comparison)).toBe(
       'More than 2 pixels (over 2.00% of the image) changed; counting stopped there.',
     );

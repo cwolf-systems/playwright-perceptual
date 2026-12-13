@@ -44,7 +44,7 @@ export function createToBePerceptuallyNear(defaults: MatcherDefaults): ToBePerce
     );
     const verdict = comparator.compare(expected, actual, this.isNot ? allowed : undefined);
     const pass = verdict.differing <= allowed;
-    let complete = verdict.exceeded ? null : verdict;
+    let complete = verdict.count?.kind === 'stopped' ? null : verdict;
     const full = () => (complete ??= comparator.compare(expected, actual));
     const expectation = this.isNot
       ? 'Expected the pixels to differ visibly.'
