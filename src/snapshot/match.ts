@@ -23,6 +23,16 @@ export interface MatchRequest {
   readonly mode: UpdateMode;
 }
 
+/** What `.not` needs to look for a difference: no update mode, since it never writes. */
+export type DifferenceRequest = Omit<MatchRequest, 'mode'>;
+
+export interface DifferenceResult {
+  /** Whether the screenshot differs from its baseline beyond the tolerance. */
+  readonly differs: boolean;
+  /** Why it doesn't, for the failure message; empty when it does. */
+  readonly message: string;
+}
+
 export interface MatchResult {
   readonly pass: boolean;
   readonly message: string;
@@ -108,6 +118,28 @@ const waiting = (timeoutMs: number): string =>
   Number.isFinite(timeoutMs)
     ? `waiting up to ${timeoutMs} ms for a stable screenshot`
     : 'waiting for a stable screenshot';
+
+/**
+ * Whether one screenshot differs from its baseline, as `.not.toMatchPerceptually` asks. It asks
+ * for a difference, so it never writes a baseline it would then contradict, and without a
+ * baseline there is no difference to find.
+ */
+export async function expectDifference(request: DifferenceRequest): Promise<DifferenceResult> {
+  const { source, store, comparator, tolerance } = request;
+  const baselinePng = store.readBaseline();
+  if (baselinePng === null) {
+    return { differs: false, message: `No baseline at ${store.location}.` };
+  }
+  const expected = decodePng(baselinePng, store.location);
+  const actual = decodePng(await source.capture(source.timeoutMs), 'screenshot');
+  const judgement = judgeWith(comparator, tolerance)(expected, actual);
+  return judgement.kind === 'compared' && judgement.agrees
+    ? {
+        differs: false,
+        message: 'Expected the screenshot to differ from its baseline, but it matches.',
+      }
+    : { differs: true, message: '' };
+}
 
 /** Compares a stable screenshot with its baseline and applies the update mode's policy. */
 export async function matchSnapshot(request: MatchRequest): Promise<MatchResult> {

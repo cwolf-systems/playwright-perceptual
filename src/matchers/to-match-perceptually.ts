@@ -8,11 +8,9 @@ import type {
   PageScreenshotOptions,
 } from '@playwright/test';
 import { CAPTURE_DEFAULTS } from '../defaults.js';
-import { decodePng } from '../image/png.js';
-import { matchSnapshot } from '../snapshot/match.js';
+import { expectDifference, matchSnapshot } from '../snapshot/match.js';
 import { updateModeOf } from '../snapshot/policy.js';
 import { FileSnapshotStore } from '../snapshot/store.js';
-import { judgeWith } from '../snapshot/tolerance.js';
 import type { MatcherDefaults, PerceptualScreenshotOptions, ToMatchPerceptually } from './types.js';
 import { comparatorFor } from './shared.js';
 
@@ -92,24 +90,17 @@ export function createToMatchPerceptually(defaults: MatcherDefaults): ToMatchPer
     const timeoutMs = timeout === 0 ? Number.POSITIVE_INFINITY : timeout;
 
     if (this.isNot) {
-      // `.not` asks for a difference, so it never writes a baseline it would then contradict.
-      const baseline = store.readBaseline();
-      if (baseline === null) {
-        return {
-          pass: true,
-          name: NAME,
-          message: () => `${hint}\n\nNo baseline at ${store.location}.`,
-        };
-      }
-      const expected = decodePng(baseline, store.location);
-      const actual = decodePng(await capture(timeoutMs), 'screenshot');
-      const judgement = judgeWith(comparator, options)(expected, actual);
-      const same = judgement.kind === 'compared' && judgement.agrees;
+      // Playwright inverts `pass` for .not: it is whether the screenshot matches.
+      const difference = await expectDifference({
+        source: { capture, timeoutMs },
+        store,
+        comparator,
+        tolerance: options,
+      });
       return {
-        pass: same,
+        pass: !difference.differs,
         name: NAME,
-        message: () =>
-          `${hint}\n\nExpected the screenshot to differ from its baseline, but it matches.`,
+        message: () => `${hint}\n\n${difference.message}`,
       };
     }
 
