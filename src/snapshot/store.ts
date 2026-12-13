@@ -19,7 +19,7 @@ async function write(path: string, data: Buffer): Promise<void> {
 }
 
 const isMissing = (error: unknown): boolean =>
-  error instanceof Error && (error as NodeJS.ErrnoException).code === 'ENOENT';
+  error instanceof Error && 'code' in error && error.code === 'ENOENT';
 
 /** Keeps baselines and run images on disk, as `toHaveScreenshot` does. */
 export class FileSnapshotStore implements SnapshotStore {
