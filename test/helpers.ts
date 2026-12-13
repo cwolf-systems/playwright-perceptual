@@ -25,12 +25,13 @@ export class MemoryStore implements SnapshotStore {
 
   constructor(public baseline: Buffer | null = null) {}
 
-  readBaseline(): Buffer | null {
-    return this.baseline;
+  readBaseline(): Promise<Buffer | null> {
+    return Promise.resolve(this.baseline);
   }
 
-  writeBaseline(png: Buffer): void {
+  writeBaseline(png: Buffer): Promise<void> {
     this.baseline = png;
+    return Promise.resolve();
   }
 
   record(artifact: Artifact): Promise<void> {

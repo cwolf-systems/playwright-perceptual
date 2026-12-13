@@ -18,6 +18,13 @@
 - Migration: a hand-built `PerceptualComparison`, such as a test double, sets `rounded`, `where`
   and `count`; a test double of a custom comparator can be typed as `Comparison`, which needs
   none of them.
+- **`SnapshotStore.readBaseline` and `writeBaseline` return promises**, as `record` already did,
+  so a store can keep baselines somewhere other than a local disk, and the file store no longer
+  blocks the event loop inside an asynchronous matcher. `record('expected', png)` is given the
+  baseline as the run leaves it; the file store attaches its baseline file, which holds those
+  bytes.
+- Migration: a custom `SnapshotStore` returns `Promise<Buffer | null>` from `readBaseline` and
+  `Promise<void>` from `writeBaseline` (an `async` method is enough).
 
 ### Faster
 

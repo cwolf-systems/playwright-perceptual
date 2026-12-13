@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -29,16 +29,21 @@ afterEach(() => {
 });
 
 describe('FileSnapshotStore', () => {
-  it('reads nothing until a baseline is written, creating its folder', () => {
-    expect(store.readBaseline()).toBeNull();
-    store.writeBaseline(Buffer.from('png'));
-    expect(store.readBaseline()).toEqual(Buffer.from('png'));
+  it('reads nothing until a baseline is written, creating its folder', async () => {
+    expect(await store.readBaseline()).toBeNull();
+    await store.writeBaseline(Buffer.from('png'));
+    expect(await store.readBaseline()).toEqual(Buffer.from('png'));
     expect(store.location).toBe(join(dir, 'snapshots', 'view.png'));
   });
 
+  it('lets an error other than a missing file through', async () => {
+    mkdirSync(join(dir, 'snapshots', 'view.png'), { recursive: true });
+    await expect(store.readBaseline()).rejects.toThrow(/EISDIR/);
+  });
+
   it('attaches the baseline as the expected image, and writes the others beside the output', async () => {
-    store.writeBaseline(Buffer.from('baseline'));
-    await store.record('expected', Buffer.from('ignored'));
+    await store.writeBaseline(Buffer.from('baseline'));
+    await store.record('expected', Buffer.from('baseline'));
     await store.record('actual', Buffer.from('actual'));
     await store.record('diff', Buffer.from('diff'));
     expect(attached).toEqual([

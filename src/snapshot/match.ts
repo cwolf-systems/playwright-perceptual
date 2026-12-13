@@ -131,7 +131,7 @@ const waiting = (timeoutMs: number): string =>
  */
 export async function expectDifference(request: DifferenceRequest): Promise<DifferenceResult> {
   const { source, store, comparator, tolerance } = request;
-  const baselinePng = store.readBaseline();
+  const baselinePng = await store.readBaseline();
   if (baselinePng === null) {
     return { differs: false, message: `No baseline at ${store.location}.` };
   }
@@ -150,7 +150,7 @@ export async function expectDifference(request: DifferenceRequest): Promise<Diff
 export async function matchSnapshot(request: MatchRequest): Promise<MatchResult> {
   const { source, store, comparator, tolerance, mode } = request;
   const log: string[] = [];
-  const baselinePng = store.readBaseline();
+  const baselinePng = await store.readBaseline();
 
   // Without a baseline and without permission to write one, there is nothing to capture for.
   if (baselinePng === null && !decide('missing', mode).writeBaseline) {
@@ -185,7 +185,7 @@ export async function matchSnapshot(request: MatchRequest): Promise<MatchResult>
   const decision = decide(outcome.situation, mode);
 
   if (decision.writeBaseline) {
-    store.writeBaseline(capture.shot.png);
+    await store.writeBaseline(capture.shot.png);
     log.push(`wrote ${store.location}`);
   }
 

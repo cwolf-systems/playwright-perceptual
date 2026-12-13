@@ -100,7 +100,8 @@ const toolbarAligned: NoiseDetector = (image, other, x, y) => y >= 40 && shift(i
 
 `matchSnapshot` runs the whole snapshot workflow against any `SnapshotStore`; the matcher keeps
 baselines on disk where Playwright does. A store reads and writes the baseline and records a run's
-images.
+images; each method returns a promise, so a store can be remote. For `'expected'`, `record` is
+given the baseline as the run leaves it.
 
 ```ts
 import { matchSnapshot, PerceptualComparator } from '@cwolf-systems/playwright-perceptual';

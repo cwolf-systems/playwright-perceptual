@@ -12,12 +12,16 @@ export interface ScreenshotSource {
 /** Images a failed or updated comparison leaves behind for the report. */
 export type Artifact = 'expected' | 'actual' | 'diff';
 
-/** Where baselines are kept and where a run's images go. */
+/** Where baselines are kept and where a run's images go. Every method may be asynchronous. */
 export interface SnapshotStore {
   /** Names the baseline in messages, usually its path. */
   readonly location: string;
-  readBaseline(): Buffer | null;
-  writeBaseline(png: Buffer): void;
-  /** Keeps an image from this run and attaches it to the report. */
+  /** The baseline's PNG bytes, or null if there is none. */
+  readBaseline(): Promise<Buffer | null>;
+  writeBaseline(png: Buffer): Promise<void>;
+  /**
+   * Keeps an image from this run and attaches it to the report. For `'expected'`, `png` is the
+   * baseline as the run leaves it, which a store that holds the baseline may attach instead.
+   */
   record(artifact: Artifact, png: Buffer): Promise<void>;
 }
