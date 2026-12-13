@@ -1,4 +1,3 @@
-import { allowedDiffPixels } from '../defaults.js';
 import { decodePng, encodePng } from '../image/png.js';
 import type { Comparison, DiffedComparison, ImageComparator } from '../compare/types.js';
 import type { RgbaImage } from '../image/types.js';
@@ -14,6 +13,7 @@ import {
 import { decide } from './policy.js';
 import { describeComparison, describeSize } from './report.js';
 import type { Artifact, SnapshotStore } from './store.js';
+import { judgeWith } from './tolerance.js';
 
 export interface MatchRequest {
   readonly source: ScreenshotSource;
@@ -43,22 +43,6 @@ type Outcome =
   | { readonly situation: 'different'; readonly pair: Pair }
   | { readonly situation: 'resized'; readonly baseline: RgbaImage }
   | { readonly situation: 'unstable'; readonly last: Judgement; readonly pair: Pair };
-
-/**
- * Judges a pair against the tolerance. Only the verdict is asked for, so counting may stop once
- * past the allowance; a failure's message comes from the full comparison its diff image is painted
- * from.
- */
-function judgeWith(comparator: ImageComparator, tolerance: Tolerance): Judge {
-  return (expected, actual) => {
-    if (expected.width !== actual.width || expected.height !== actual.height) {
-      return { kind: 'resized' };
-    }
-    const allowed = allowedDiffPixels(tolerance, expected.width * expected.height);
-    const comparison = comparator.compare(expected, actual, allowed);
-    return { kind: 'compared', comparison, agrees: comparison.differing <= allowed };
-  };
-}
 
 /** The baseline as it stands: absent, present but unread, or decoded. */
 type Baseline =

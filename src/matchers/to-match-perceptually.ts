@@ -7,11 +7,12 @@ import type {
   Page,
   PageScreenshotOptions,
 } from '@playwright/test';
-import { allowedDiffPixels, CAPTURE_DEFAULTS } from '../defaults.js';
+import { CAPTURE_DEFAULTS } from '../defaults.js';
 import { decodePng } from '../image/png.js';
 import { matchSnapshot } from '../snapshot/match.js';
 import { updateModeOf } from '../snapshot/policy.js';
 import { FileSnapshotStore } from '../snapshot/store.js';
+import { allowedDiffPixels } from '../snapshot/tolerance.js';
 import type { MatcherDefaults, PerceptualScreenshotOptions, ToMatchPerceptually } from './types.js';
 import { comparatorFor } from './shared.js';
 

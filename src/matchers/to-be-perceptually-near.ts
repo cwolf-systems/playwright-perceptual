@@ -1,8 +1,9 @@
 import type { ExpectMatcherState, MatcherReturnType } from '@playwright/test';
-import { DEFAULT_WITHIN, wholePixels } from '../defaults.js';
+import { DEFAULT_WITHIN } from '../defaults.js';
 import { InvalidOptionError } from '../errors.js';
 import { assertRgbaImage } from '../image/raster.js';
 import { describeComparison, describeSize } from '../snapshot/report.js';
+import { wholePixels } from '../snapshot/tolerance.js';
 import type { RgbaImage } from '../image/types.js';
 import type { MatcherDefaults, PerceptualPixelOptions, ToBePerceptuallyNear } from './types.js';
 import { comparatorFor } from './shared.js';
