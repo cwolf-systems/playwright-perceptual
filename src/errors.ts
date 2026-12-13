@@ -30,6 +30,19 @@ export class ImageSizeError extends PerceptualError {
   }
 }
 
+/** An image whose size or data can't be RGBA pixels: its pixels can't be read as it claims. */
+export class InvalidImageError extends PerceptualError {
+  override name = 'InvalidImageError';
+
+  constructor(
+    /** Which image: `expected`, `actual` or `image`. */
+    readonly role: string,
+    readonly reason: string,
+  ) {
+    super(`The ${role} image is invalid: ${reason}`);
+  }
+}
+
 /** Bytes that aren't a readable PNG. */
 export class PngDecodeError extends PerceptualError {
   override name = 'PngDecodeError';

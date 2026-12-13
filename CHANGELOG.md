@@ -32,6 +32,18 @@
   a failure message, exactly will see the new fields and the new line. The types `Peak` and
   `PixelBox` are exported.
 
+### Fixed
+
+- **An image whose data doesn't match its size now throws `InvalidImageError`**, from
+  `compareImages`, `PerceptualComparator` and `toBePerceptuallyNear`. Before, data too short for
+  its width and height either threw a `RangeError` or, when its bytes weren't aligned for 32-bit
+  reads, was compared as far as it went and the missing pixels read as unchanged: two 4×4 images
+  holding two pixels each, black against white, reported 2 of 16 pixels changed. Sizes that aren't
+  whole numbers ≥ 0, and data longer than its size, are refused too.
+- Migration: an image built with the wrong width, height or data length now fails loudly. Check
+  that `data.length` is `width * height * 4`. `InvalidImageError` is exported, with `role`
+  (`expected` or `actual`) and `reason`.
+
 ## 0.3.0 (2026-11-28)
 
 What this release is for: making the accuracy claims checkable. **It changes no package code**:
