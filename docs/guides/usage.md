@@ -63,7 +63,11 @@ Screenshot options (`animations`, `caret`, `scale`, `mask`, `maskColor`, `omitBa
 `style`, and for pages `clip` and `fullPage`) pass through to `screenshot()` with
 `toHaveScreenshot`'s defaults: animations disabled, caret hidden, CSS scale.
 
-Out-of-range options throw `InvalidOptionError`; an image whose data doesn't hold exactly its
+Options are checked at the start of each assertion. Out-of-range options throw
+`InvalidOptionError`, as does a `comparator` given together with options for the perceptual
+comparator it replaces (`maxDeltaE`, `ignoreAntialiasing`, `ignoreShifts`, `ignoreRounding`) in
+the same set of options; an assertion's `comparator` over a suite's `maxDeltaE` is fine, since
+an assertion's options override the suite's. An image whose data doesn't hold exactly its
 width × height RGBA pixels throws `InvalidImageError`; an unreadable baseline throws
 `PngDecodeError`.
 

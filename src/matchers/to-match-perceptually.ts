@@ -10,7 +10,7 @@ import type {
 import { expectDifference, matchSnapshot } from '../snapshot/match.js';
 import type { MatcherDefaults, PerceptualScreenshotOptions, ToMatchPerceptually } from './types.js';
 import { envFromTestInfo } from './env.js';
-import { CAPTURE_DEFAULTS, comparatorFor } from './options.js';
+import { CAPTURE_DEFAULTS, comparatorFor, resolveMatcherOptions } from './options.js';
 
 const NAME = 'toMatchPerceptually';
 
@@ -68,7 +68,7 @@ export function createToMatchPerceptually(defaults: MatcherDefaults): ToMatchPer
     name: string,
     overrides: PerceptualScreenshotOptions = {},
   ): Promise<MatcherReturnType> {
-    const options = { ...defaults, ...overrides };
+    const options = resolveMatcherOptions(defaults, overrides);
     const { store, mode, announce } = envFromTestInfo(name);
     const comparator = comparatorFor(options);
     const capture = screenshotOf(target, options);

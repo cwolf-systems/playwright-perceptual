@@ -36,6 +36,22 @@
   a failure message, exactly will see the new fields and the new line. The types `Peak` and
   `PixelBox` are exported.
 
+### Changed
+
+- **The matchers check their options once, at the start of each assertion**, and refuse two
+  cases they used to accept:
+  - a negative or `NaN` `timeout`, which put the deadline in the past;
+  - a `comparator` given in the same set of options as `maxDeltaE`, `ignoreAntialiasing`,
+    `ignoreShifts` or `ignoreRounding`, which configure the perceptual comparator that
+    `comparator` replaces, and were silently ignored. Across sets the assertion's options still
+    win: a suite's `maxDeltaE` with an assertion's `comparator` is accepted.
+
+  An out-of-range `maxDiffPixels`, `maxDiffPixelRatio` or `maxDeltaE` now throws before anything
+  is captured, including on paths that never compared (a `.not` with no baseline, a missing
+  baseline with updates off), and `maxDeltaE` is checked when a custom comparator is used too.
+
+- Migration: remove the options a custom comparator ignores, and pass a `timeout` ≥ 0.
+
 ### Fixed
 
 - **An image whose data doesn't match its size now throws `InvalidImageError`**, from

@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import type { Locator, Page, PageScreenshotOptions } from '@playwright/test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ImageComparator } from '../../src/compare/types.js';
+import { InvalidOptionError } from '../../src/errors.js';
 import { encodePng } from '../../src/image/png.js';
 import { createToMatchPerceptually } from '../../src/matchers/to-match-perceptually.js';
 import type { UpdateMode } from '../../src/snapshot/types.js';
@@ -260,6 +261,27 @@ describe('toMatchPerceptually', () => {
     });
     expect(byOption.options[0]!.timeout).toBeGreaterThan(0);
     expect(byOption.options[0]!.timeout).toBeLessThanOrEqual(700);
+  });
+
+  it('checks its options before it captures anything', async () => {
+    saveBaseline(GREY);
+    const shown = fakePage(GREY);
+    await expect(
+      toMatchPerceptually.call(matcherState(), shown.page, 'shot', { timeout: -1 }),
+    ).rejects.toThrow(InvalidOptionError);
+    const lenient: ImageComparator = {
+      compare: () => ({ width: 4, height: 4, differing: 0, notes: [] }),
+      diff: () => {
+        throw new Error('not called');
+      },
+    };
+    await expect(
+      toMatchPerceptually.call(matcherState(true), shown.page, 'shot', {
+        comparator: lenient,
+        maxDeltaE: 2,
+      }),
+    ).rejects.toThrow(InvalidOptionError);
+    expect(shown.options).toEqual([]);
   });
 
   it('takes a timeout of 0 as none, as Playwright does', async () => {
