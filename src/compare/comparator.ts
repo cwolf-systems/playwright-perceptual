@@ -4,7 +4,7 @@ import { ROUNDING_LEVELS, withinLevels } from '../color/rgb.js';
 import { resolveCompareOptions, type ResolvedCompareOptions } from '../defaults.js';
 import { ImageSizeError } from '../errors.js';
 import { isAntialiasedEitherWay } from '../image/antialiasing.js';
-import { Raster } from '../image/raster.js';
+import { assertRgbaImage, Raster } from '../image/raster.js';
 import { isShifted } from '../image/shift.js';
 import type { ColorDifference, Lab } from '../color/types.js';
 import type {
@@ -97,6 +97,9 @@ export class PerceptualComparator implements ImageComparator {
   }
 
   diff(expected: RgbaImage, actual: RgbaImage): PerceptualComparison & DiffedComparison {
+    // Before the diff image is sized from them.
+    assertRgbaImage(expected, 'expected');
+    assertRgbaImage(actual, 'actual');
     const diff = new DiffImage(expected.width, expected.height);
     return { ...this.run(expected, actual, diff, Infinity), diff: diff.image };
   }

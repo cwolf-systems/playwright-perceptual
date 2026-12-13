@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareImages } from '../../src/compare/comparator.js';
+import { compareImages, PerceptualComparator } from '../../src/compare/comparator.js';
 import { InvalidImageError } from '../../src/errors.js';
 import { Raster } from '../../src/image/raster.js';
 import type { RgbaImage } from '../../src/image/types.js';
@@ -81,4 +81,15 @@ describe('compareImages with an invalid image', () => {
       InvalidImageError,
     );
   });
+
+  it.each([-2, Number.POSITIVE_INFINITY])(
+    'checks both images before painting a diff image %d pixels wide',
+    (width) => {
+      const valid = image(2, 2, grey(4, 0));
+      const invalid = image(width, 2, bytes(16));
+      const comparator = new PerceptualComparator();
+      expect(() => comparator.diff(invalid, valid)).toThrow(InvalidImageError);
+      expect(() => comparator.diff(valid, invalid)).toThrow(InvalidImageError);
+    },
+  );
 });
