@@ -26,7 +26,7 @@ the HTML report's image diff work as they do for `toHaveScreenshot`.
 npm install --save-dev @cwolf-systems/playwright-perceptual
 ```
 
-Requires `@playwright/test` 1.53 or later.
+Requires `@playwright/test` 1.53 or later, and Node 20.19 or later.
 
 ## Quick start
 
