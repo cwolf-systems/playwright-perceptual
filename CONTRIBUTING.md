@@ -95,6 +95,10 @@ statement under "Not public". Making a name public is a change to the public API
 tests fail until the tags agree with `core.ts` and `index.ts`, and `npm run api` until the reports
 agree with the build.
 
+Put the tag on its own line, as `/** @internal */` or as ` * @internal` closing a doc comment, and
+nowhere else, not even in a plain comment: the build strips whatever follows any comment that
+mentions it. ARCHITECTURE.md lists the rules the tests hold the tags to.
+
 ### Public API changes
 
 For any change to an exported type, option, default or behaviour:

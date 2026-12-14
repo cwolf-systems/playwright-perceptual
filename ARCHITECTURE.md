@@ -49,12 +49,21 @@ An export is one of three things:
   CI checks the build against them.
 
 Nothing else is public, even if it is exported: tests import internal files directly, and the
-modules above import what a folder's `index.ts` shares. Every export that is not public carries
-`/** @internal */` at its declaration, and so does each re-export of one in a folder's `index.ts`,
-in a statement of its own. The build sets `stripInternal`, so the published declaration files
-describe only the public API. `test/architecture.test.ts` checks the tags both ways: no public
-name tagged, no other export untagged. It also refuses the tag's name anywhere but in a tag:
-TypeScript strips a declaration when any comment before it mentions it, even a `//` line.
+modules above import what a folder's `index.ts` shares. The build sets `stripInternal`, so the
+published declaration files describe only the public API, and the tags that drive it follow
+rules `test/architecture/` checks:
+
+- Every export that is not public carries `/** @internal */` at its declaration, and so does each
+  re-export of one in a folder's `index.ts`, in a statement of its own. No public name carries it.
+- The tag is on its own line in a `/** */` block: `/** @internal */`, or ` * @internal` closing a
+  longer comment. It appears nowhere else: not in a `//` or `/* */` comment, not in `core.ts` or
+  `index.ts`, not on a member of a type. TypeScript strips whatever follows any comment that
+  mentions it, so a stray mention silently removes a public declaration.
+- A file exports each name on its declaration: no export lists and no `export default` outside
+  an `index.ts`, and an `index.ts` or entry point only re-exports, each name listed. The tags can
+  only be checked, and stripped, where every export has a declaration to hang from.
+- The declarations the build would publish compile on their own. A public type that refers to a
+  tagged one fails there, naming the file, rather than in API Extractor.
 
 The snapshot workflow's ports, `ScreenshotSource` and `SnapshotStore`, are in `snapshot/ports.ts`:
 the file store implements them, and the workflow and its policy import only them. `color/` knows
