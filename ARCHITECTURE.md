@@ -20,14 +20,24 @@ src/
 ```
 
 Each folder in `src/` is a module, and so is each file in `src/` itself. `tools/modules.json` lists
-them with their layers, lowest first: `color` and `errors`; `image`; `compare`; `snapshot`;
-`matchers` and `core`, side by side; `index`. A module imports only modules in lower layers, and a
-folder module only through its `index.ts`, its surface for the modules above it. Inside a folder,
-files import each other freely, and each folder keeps its shared types in its own `types.ts`.
-ESLint generates the import rules from the list, and `test/architecture.test.ts` checks the list
-against `src/`, so a new module is added to the list, with an `index.ts` if it is a folder.
-`core.ts` sits beside `matchers/` rather than above it, so it cannot import the matchers, and
-`./core` never loads Playwright.
+them by layer, lowest first: `color` and `errors`; `image`; `compare`; `snapshot`; `matchers` and
+`core`, side by side; `index`. A module imports only modules in lower layers, and a folder module
+only through its `index.ts`, its surface for the modules above it. Inside a folder, files import
+each other freely, but not the folder's own `index.ts`, which would make a cycle; each folder
+keeps its shared types in its own `types.ts`. Nothing in `src/` uses `import()`. `core.ts` sits
+beside `matchers/` rather than above it, so it cannot import the matchers, and `./core` never
+loads Playwright.
+
+`test/architecture/` is the check: it resolves every import in `src/` with the compiler, wherever
+its file sits and however its path is spelled, and holds it to the list, and it holds the list to
+`src/`. ESLint's import rules are generated from the same list (`tools/modules.mjs` reads it for
+both) and match an import's text, so the message comes in the editor, naming the file to import
+through. A new module is added to the list, with an `index.ts` if it is a folder.
+
+A folder's `index.ts` serves every module above it, so importing a module loads all of it. In
+Node, `./core` evaluates the snapshot module's file store and update policy too, which only the
+matchers use; bundlers drop them, as the package has no side effects. A module that is heavy to
+load joins an `index.ts` only if everything that imports the folder may load it.
 
 An export is one of three things:
 
