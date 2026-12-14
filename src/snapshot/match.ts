@@ -17,6 +17,7 @@ import {
   type Shot,
   type Wait,
 } from './capture.js';
+import { validateTimeout } from './deadline.js';
 import { decide } from './policy.js';
 import type { Artifact, ScreenshotSource, SnapshotStore } from './ports.js';
 import { judgeWith } from './tolerance.js';
@@ -182,6 +183,7 @@ export async function expectDifference(
 /** Compares a stable screenshot with its baseline and applies the update mode's policy. */
 export async function matchSnapshot(request: MatchRequest): Promise<MatchResult> {
   const { source, store, comparator, tolerance, mode } = request;
+  validateTimeout(source.timeout);
   const log: string[] = [];
   const baselinePng = await store.readBaseline();
 

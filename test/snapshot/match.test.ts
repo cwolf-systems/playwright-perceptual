@@ -1,9 +1,10 @@
 import { PNG } from 'pngjs';
 import { describe, expect, it } from 'vitest';
 import { PerceptualComparator } from '../../src/compare/comparator.js';
-import { PngDecodeError } from '../../src/errors.js';
+import { InvalidOptionError, PngDecodeError } from '../../src/errors.js';
 import { encodePng } from '../../src/image/png.js';
 import { matchSnapshot } from '../../src/snapshot/match.js';
+import type { ScreenshotSource } from '../../src/snapshot/ports.js';
 import type { Tolerance, UpdateMode } from '../../src/snapshot/types.js';
 import { limited, MemoryStore, solid } from '../helpers.js';
 
@@ -41,6 +42,27 @@ class CountingComparator extends PerceptualComparator {
 }
 
 describe('matchSnapshot', () => {
+  it.each([
+    ['the old timeoutMs', { timeoutMs: 1_000 }],
+    ['a negative limit', { timeout: { kind: 'limited', ms: -1 } }],
+    ['a limit that is not a number', { timeout: { kind: 'limited', ms: Number.NaN } }],
+    ['an unknown kind', { timeout: { kind: 'forever' } }],
+  ])('refuses a source with %s, as JavaScript can pass it', async (_title, timing) => {
+    const source = {
+      capture: () => Promise.resolve(GREY),
+      ...timing,
+    } as unknown as ScreenshotSource;
+    await expect(
+      matchSnapshot({
+        source,
+        store: new MemoryStore(GREY),
+        comparator: new PerceptualComparator(),
+        tolerance: {},
+        mode: 'none',
+      }),
+    ).rejects.toThrow(InvalidOptionError);
+  });
+
   it('writes a missing baseline and fails, and says so', async () => {
     const store = new MemoryStore();
     const result = await run(store, 'default', [GREY]);

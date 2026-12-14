@@ -40,7 +40,7 @@ async function median(run) {
 /** One passing assertion: the baseline in memory, one screenshot. */
 function pass(baseline, shot, comparator) {
   return matchSnapshot({
-    source: { capture: () => Promise.resolve(shot), timeoutMs: 5_000 },
+    source: { capture: () => Promise.resolve(shot), timeout: { kind: 'limited', ms: 5_000 } },
     store: {
       location: 'memory',
       readBaseline: () => baseline,

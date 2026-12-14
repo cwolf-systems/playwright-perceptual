@@ -21,6 +21,7 @@ message, fails faster, and passes a byte-identical screenshot without decoding i
   `ScreenshotSource.timeout` for the whole wait, and the argument to `capture` for the time left.
   The capture loops work from a deadline that is a time or none, so no number stands for "no
   limit". The matchers' `timeout` option is unchanged: a number, 0 for none, as in Playwright.
+  `matchSnapshot` throws `InvalidOptionError` for a source whose timeout is neither.
 - **`PerceptualError` is abstract**: each error the package throws is one of its four subclasses,
   and carries a `kind`.
 - **`isShifted` is removed**: `createShiftDetector()` is the one shift detector. `isShifted` kept

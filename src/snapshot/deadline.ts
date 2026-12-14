@@ -1,3 +1,4 @@
+import { InvalidOptionError } from '../errors.js';
 import type { Timeout } from './types.js';
 
 // A wait's end, kept apart from the clock it is read on: a time, or none at all. The capture
@@ -38,3 +39,25 @@ export const passed = (deadline: Deadline, now: number): boolean =>
  */
 export const pauseWithin = (deadline: Deadline, ms: number, now: number): number =>
   deadline.kind === 'never' ? ms : Math.min(ms, Math.max(0, deadline.time - now));
+
+/**
+ * Throws `InvalidOptionError` unless `timeout` is a `Timeout`: unlimited, or limited to a number of
+ * milliseconds of at least 0. The types say so; this is for callers they don't reach.
+ * @internal
+ */
+export function validateTimeout(timeout: Timeout): void {
+  const given: unknown = timeout;
+  const kind =
+    typeof given === 'object' && given !== null ? (given as { kind?: unknown }).kind : undefined;
+  if (kind === 'unlimited') return;
+  if (kind === 'limited') {
+    const { ms } = given as { ms?: unknown };
+    if (typeof ms === 'number' && ms >= 0) return;
+    throw new InvalidOptionError('timeout.ms', ms, 'a number of milliseconds of at least 0');
+  }
+  throw new InvalidOptionError(
+    'timeout',
+    JSON.stringify(given),
+    "{ kind: 'limited', ms } or { kind: 'unlimited' }",
+  );
+}
