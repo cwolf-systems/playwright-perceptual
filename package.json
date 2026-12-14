@@ -31,7 +31,7 @@
   "scripts": {
     "clean": "node --eval \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc -p tsconfig.build.json",
-    "api": "npm run build && node tools/api-report.mjs",
+    "api": "node tools/api-report.mjs",
     "prepublishOnly": "npm run build",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . && prettier --check .",

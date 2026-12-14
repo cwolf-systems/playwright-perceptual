@@ -20,6 +20,7 @@ A pull request is merged only when every CI job passes. Run the same checks loca
 npm run lint
 npm run typecheck
 npm run test:coverage
+npm run build
 npm run api
 npm run test:browser
 npm run test:runner
@@ -28,10 +29,12 @@ npm run test:count -- --check
 
 If you add or remove tests, `npm run test:count` updates the count in the README.
 
-`npm run api` builds the package and checks the API reports in `api/`, one per entry point, against
-it. They list every public name with its signature, as API Extractor reads them from the built
-declarations, and the check fails when a change to the public API has not updated them. Run
-`npm run api -- --update` to rewrite them, and commit them with the change.
+`npm run api` checks the API reports in `api/`, one per entry point, against the build in `dist/`,
+so build first. They list every public name with its signature, as API Extractor reads them from
+the built declarations, and the check fails when a change to the public API has not updated them.
+Run `npm run api -- --update` to rewrite them, and commit them with the change. Either way it also
+fails on a problem in the public API itself, such as a public type that refers to one its entry
+point doesn't export; rewriting the report doesn't clear that, and the message says what to fix.
 
 ## What else a change needs
 

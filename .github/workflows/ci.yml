@@ -43,8 +43,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:coverage
       - run: npm run build
-      # The API reports in api/ against the build: a public name or signature that changed without
-      # its report fails here.
+      # The API reports in api/ against the build above: a public name or signature that changed
+      # without its report, or a public type that refers to one its entry point doesn't export,
+      # fails here.
       - run: npm run api
 
   node:
