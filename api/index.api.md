@@ -126,7 +126,7 @@ export class ImageSizeError extends PerceptualError {
     // (undocumented)
     readonly kind = "image-size";
     // (undocumented)
-    name: string;
+    readonly name: "ImageSizeError";
 }
 
 // @public
@@ -135,7 +135,7 @@ export class InvalidImageError extends PerceptualError {
     // (undocumented)
     readonly kind = "invalid-image";
     // (undocumented)
-    name: string;
+    readonly name: "InvalidImageError";
     // (undocumented)
     readonly reason: string;
     // (undocumented)
@@ -148,7 +148,7 @@ export class InvalidOptionError extends PerceptualError {
     // (undocumented)
     readonly kind = "invalid-option";
     // (undocumented)
-    name: string;
+    readonly name: "InvalidOptionError";
     // (undocumented)
     readonly option: string;
     // (undocumented)
@@ -303,7 +303,7 @@ export class PngDecodeError extends PerceptualError {
     // (undocumented)
     readonly kind = "png-decode";
     // (undocumented)
-    name: string;
+    readonly name: "PngDecodeError";
 }
 
 // @public

@@ -4,13 +4,13 @@
  * compiler checks every kind is handled.
  */
 export abstract class PerceptualError extends Error {
-  override name = 'PerceptualError';
+  override name: string = 'PerceptualError';
   abstract readonly kind: PerceptualErrorKind;
 }
 
 /** An option outside its allowed range. */
 export class InvalidOptionError extends PerceptualError {
-  override name = 'InvalidOptionError';
+  override readonly name = 'InvalidOptionError' as const;
   readonly kind = 'invalid-option';
 
   constructor(
@@ -24,7 +24,7 @@ export class InvalidOptionError extends PerceptualError {
 
 /** Two images that can't be compared pixel by pixel. */
 export class ImageSizeError extends PerceptualError {
-  override name = 'ImageSizeError';
+  override readonly name = 'ImageSizeError' as const;
   readonly kind = 'image-size';
 
   constructor(
@@ -42,7 +42,7 @@ export type ImageRole = 'expected' | 'actual' | 'image';
 
 /** An image whose size or data can't be RGBA pixels: its pixels can't be read as it claims. */
 export class InvalidImageError extends PerceptualError {
-  override name = 'InvalidImageError';
+  override readonly name = 'InvalidImageError' as const;
   readonly kind = 'invalid-image';
 
   constructor(
@@ -55,7 +55,7 @@ export class InvalidImageError extends PerceptualError {
 
 /** Bytes that aren't a readable PNG. */
 export class PngDecodeError extends PerceptualError {
-  override name = 'PngDecodeError';
+  override readonly name = 'PngDecodeError' as const;
   readonly kind = 'png-decode';
 
   constructor(source: string, options: { cause: unknown }) {
@@ -70,7 +70,52 @@ export type AnyPerceptualError =
 /** What went wrong, one kind for each error this package throws. */
 export type PerceptualErrorKind = AnyPerceptualError['kind'];
 
-/** Whether `error` is one this package threw, narrowed so a switch on its `kind` is exhaustive. */
+/** Reads a field of a value that may not have it. */
+const field = (value: object, name: string): unknown => (value as Record<string, unknown>)[name];
+
+const isSize = (value: unknown): boolean =>
+  typeof value === 'object' &&
+  value !== null &&
+  typeof field(value, 'width') === 'number' &&
+  typeof field(value, 'height') === 'number';
+
+const ROLES: readonly unknown[] = ['expected', 'actual', 'image'] satisfies ImageRole[];
+
+/**
+ * Each error this package throws, by kind: its name, and whether a value has the fields that kind
+ * promises. Membership is decided by this table rather than by class, so an error from a second
+ * copy of the package is recognised, and a subclass from outside it is not.
+ */
+const MEMBERS: {
+  readonly [Kind in PerceptualErrorKind]: {
+    readonly name: Extract<AnyPerceptualError, { kind: Kind }>['name'];
+    readonly has: (error: object) => boolean;
+  };
+} = {
+  'invalid-option': {
+    name: 'InvalidOptionError',
+    has: (error) => typeof field(error, 'option') === 'string',
+  },
+  'image-size': {
+    name: 'ImageSizeError',
+    has: (error) => isSize(field(error, 'expected')) && isSize(field(error, 'actual')),
+  },
+  'invalid-image': {
+    name: 'InvalidImageError',
+    has: (error) =>
+      ROLES.includes(field(error, 'role')) && typeof field(error, 'reason') === 'string',
+  },
+  'png-decode': { name: 'PngDecodeError', has: () => true },
+};
+
+/**
+ * Whether `error` is one this package threw, narrowed so a switch on its `kind` is exhaustive: an
+ * `Error` whose kind is one of the four, with that kind's name and fields.
+ */
 export function isPerceptualError(error: unknown): error is AnyPerceptualError {
-  return error instanceof PerceptualError;
+  if (!(error instanceof Error)) return false;
+  const kind = field(error, 'kind');
+  if (typeof kind !== 'string' || !Object.hasOwn(MEMBERS, kind)) return false;
+  const member = MEMBERS[kind as PerceptualErrorKind];
+  return error.name === member.name && member.has(error);
 }

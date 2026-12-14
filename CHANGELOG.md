@@ -73,6 +73,8 @@ message, fails faster, and passes a byte-identical screenshot without decoding i
 - **Errors carry a `kind`**: `invalid-option`, `image-size`, `invalid-image` or `png-decode`.
   `isPerceptualError(error)` narrows a caught value to `AnyPerceptualError`, the union of the four,
   so a `switch` on `kind` reads each kind's fields and the compiler checks every kind is handled.
+  It recognises an error by its name, kind and fields rather than its class, so an error from a
+  second copy of the package counts, and a subclass from outside it doesn't.
   `PerceptualErrorKind` names the kinds.
 
 - **Where the change is.** A comparison reports `where`: `peak`, the counted pixel with the largest
