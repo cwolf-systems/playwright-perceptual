@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (unreleased)
+
+What this release is for: settling the API before 1.0. The types a custom comparator or store
+implements change shape, the matchers check every option before anything is captured, misuse that
+used to pass quietly now throws, and `.not` decides as Playwright's does. It adds the `./core`
+entry point, which runs without Playwright, says where a change is in each comparison and failure
+message, fails faster, and passes a byte-identical screenshot without decoding it.
 
 ### Breaking
 
@@ -19,21 +25,14 @@
   meant something too. `count` is optional on `Comparison`, absent meaning complete, so a custom
   comparator that never stops needs no change; it is always set on a `PerceptualComparison`.
   Messages are unchanged.
-- Migration: a custom comparator that set `exceeded: true` sets `count: { kind: 'stopped' }`.
-  Code that read `exceeded` reads `count?.kind === 'stopped'`.
 - **`PerceptualComparison.rounded` is required**, as `where` and `count` are: this package's
   comparator always sets them. It was optional so that hand-built comparisons from before 0.2.0
   type-checked.
-- Migration: a hand-built `PerceptualComparison`, such as a test double, sets `rounded`, `where`
-  and `count`; a test double of a custom comparator can be typed as `Comparison`, which needs
-  none of them.
 - **`SnapshotStore.readBaseline` and `writeBaseline` return promises**, as `record` already did,
   so a store can keep baselines somewhere other than a local disk, and the file store no longer
   blocks the event loop inside an asynchronous matcher. `record('expected', png)` is given the
   baseline as the run leaves it; the file store attaches its baseline file, which holds those
   bytes.
-- Migration: a custom `SnapshotStore` returns `Promise<Buffer | null>` from `readBaseline` and
-  `Promise<void>` from `writeBaseline` (an `async` method is enough).
 
 ### Faster
 
@@ -103,8 +102,6 @@
   is captured, including on paths that never compared (a `.not` with no baseline, a missing
   baseline with updates off), and `maxDeltaE` is checked when a custom comparator is used too.
 
-- Migration: remove the options a custom comparator ignores, and pass a `timeout` ≥ 0.
-
 ### Fixed
 
 - **A screenshot assertion waits between its first two screenshots, as Playwright does.** It took
@@ -117,10 +114,6 @@
   reads, was compared as far as it went and the missing pixels read as unchanged: two 4×4 images
   holding two pixels each, black against white, reported 2 of 16 pixels changed. Sizes that aren't
   whole numbers ≥ 0, and data longer than its size, are refused too.
-- Migration: an image built with the wrong width, height or data length now fails loudly. Check
-  that `data.length` is `width * height * 4`. `InvalidImageError` is exported, with `role`
-  (`expected`, `actual`, or `image` when the image isn't one of a pair; the type `ImageRole`) and
-  `reason`.
 - **A page that never settles fails with "Screenshots kept changing"**, and the last two
   screenshots and their diff, as the workflow means it to. Before, the last screenshot was usually
   started with the time nearly gone, and the assertion failed with Playwright's own
@@ -142,8 +135,6 @@
   the package and then fail to load it from a CommonJS project. CI's oldest-Node job now runs the
   newest 20.19.x rather than the newest 20.x, and besides the unit tests it builds the package
   and loads it with `require()`.
-- Migration: on Node 20 earlier than 20.19, upgrade Node; npm warns about `engines` (and refuses
-  with `engine-strict`).
 - **The published declaration files describe only the public API.** Internal helpers were exported
   from the per-module `.d.ts` files in `dist/`, which `exports` already kept out of reach; they are
   now tagged `@internal` and left out by the build's `stripInternal`. The two entry points' types
