@@ -78,10 +78,11 @@ image whose data doesn't hold exactly its width × height RGBA pixels throws `In
 an unreadable baseline throws `PngDecodeError`.
 
 Each of these is a `PerceptualError` with a `kind`: `invalid-option`, `image-size`,
-`invalid-image` or `png-decode`. `isPerceptualError` recognises a caught value by its name, its
-`kind` and the fields that kind promises, not by its class, so an error from a second copy of the
-package counts and a subclass from outside it doesn't. It narrows the value so that a `switch` on
-`kind` reads each kind's own fields, and the compiler checks every kind is handled:
+`invalid-image` or `png-decode`. `isPerceptualError` recognises a caught value by what it checks:
+an `Error` whose `kind` is one of the four, with that kind's name and the fields it promises. Its
+class isn't checked, so an error from a second copy of the package counts, as does any error that
+matches all three; one that only borrows a `kind` doesn't. It narrows the value so that a `switch`
+on `kind` reads each kind's own fields, and the compiler checks every kind is handled:
 
 ```ts
 import { compareImages, isPerceptualError } from '@cwolf-systems/playwright-perceptual/core';
