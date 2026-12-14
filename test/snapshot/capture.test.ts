@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { encodePng } from '../../src/image/png.js';
-import { captureStable, type Judge } from '../../src/snapshot/capture.js';
+import { captureDifferent, captureStable, shotOf, type Judge } from '../../src/snapshot/capture.js';
 import { solid } from '../helpers.js';
 
 const shade = (v: number): Buffer => encodePng(solid(2, 2, [v, v, v, 255]));
+
+/**
+ * Playwright's waits before each screenshot in `expectScreenshot` (1.60): the first is taken at
+ * once, and the last wait repeats. Kept apart from the code's own list, which these tests check.
+ */
+const PLAYWRIGHT_WAITS = [0, 100, 250, 500, 1000];
+
+/** The waits before each of the first `n` screenshots. */
+const waitsBefore = (n: number): number[] =>
+  Array.from({ length: n }, (_, i) => PLAYWRIGHT_WAITS[Math.min(i, PLAYWRIGHT_WAITS.length - 1)]!);
+
+/** When each of the first `n` screenshots starts, on a clock that moves only by waits. */
+const startsOf = (n: number): number[] =>
+  waitsBefore(n).map((_, i, waits) => waits.slice(0, i + 1).reduce((sum, wait) => sum + wait, 0));
 
 /** Agrees when the two images are byte for byte the same. */
 const exact: Judge = (expected, actual) => {
@@ -40,7 +54,8 @@ describe('captureStable', () => {
       return Promise.resolve();
     });
     expect(capture.kind).toBe('stable');
-    expect(pauses).toEqual([0, 100, 250, 500, 1000, 1000, 1000]);
+    // Eight screenshots: the pauses are the waits before the last seven.
+    expect(pauses).toEqual(waitsBefore(8).slice(1));
   });
 
   it('gives each screenshot the time that remains', async () => {
@@ -123,18 +138,20 @@ describe('captureStable at the deadline', () => {
 
   it('reports the last two screenshots when one runs out of time at the deadline', async () => {
     const time = fakeTime();
-    const page = flickering(time, 350, 1_000);
+    // Screenshots at 0 and 400 ms, each taking 300; the third, at 950 ms, has 50 ms left.
+    const page = flickering(time, 300, 1_000);
     const capture = await captureStable(page.source, exact, null, time.wait, time.now);
     expect(capture).toMatchObject({ kind: 'unstable', attempts: 2 });
-    expect(page.timeouts).toEqual([1_000, 650, 200]);
+    expect(page.timeouts).toEqual([1_000, 600, 50]);
   });
 
   it('stops as soon as two screenshots differ at the deadline', async () => {
     const time = fakeTime();
-    const page = flickering(time, 500, 1_000);
+    // Screenshots at 0 and 550 ms, each taking 450: the second ends at the deadline.
+    const page = flickering(time, 450, 1_000);
     const capture = await captureStable(page.source, exact, null, time.wait, time.now);
     expect(capture).toMatchObject({ kind: 'unstable', attempts: 2 });
-    expect(page.timeouts).toEqual([1_000, 500]);
+    expect(page.timeouts).toEqual([1_000, 450]);
   });
 
   it('lets a timeout through when there are not yet two screenshots to show', async () => {
@@ -152,7 +169,8 @@ describe('captureStable at the deadline', () => {
     const source = {
       timeoutMs: 1_000,
       capture: () => {
-        time.pass(400);
+        // Screenshots at 0, 400 and 950 ms; the third ends past the deadline.
+        time.pass(300);
         // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- as a page script can
         return n++ < 2 ? Promise.resolve(shade(n * 10)) : Promise.reject(failure);
       },
@@ -164,5 +182,98 @@ describe('captureStable at the deadline', () => {
     failure = 'closed';
     n = 0;
     await expect(captureStable(source, exact, null, time.wait, time.now)).rejects.toBe('closed');
+  });
+});
+
+describe('captureDifferent', () => {
+  /** A page showing `levels` in turn, then the last one, on a clock that moves only by waits. */
+  function showing(levels: readonly number[], timeoutMs = 1_000) {
+    let time = 0;
+    let n = 0;
+    const timeouts: number[] = [];
+    return {
+      timeouts,
+      now: () => time,
+      wait: (ms: number) => {
+        time += ms;
+        return Promise.resolve();
+      },
+      source: {
+        timeoutMs,
+        capture: (timeout: number) => {
+          timeouts.push(timeout);
+          return Promise.resolve(shade(levels[Math.min(n++, levels.length - 1)]!));
+        },
+      },
+    };
+  }
+
+  const baseline = shotOf(shade(50), 'baseline');
+
+  /** Agrees when the two images' first channels are within 10 levels. */
+  const nearby: Judge = (expected, actual) => {
+    const agrees = Math.abs(expected.data[0]! - actual.data[0]!) <= 10;
+    return {
+      kind: 'compared',
+      agrees,
+      comparison: { width: 2, height: 2, differing: agrees ? 0 : 4, notes: [] },
+    };
+  };
+
+  it('stops at a first screenshot that differs from the baseline', async () => {
+    const page = showing([90]);
+    const found = await captureDifferent(page.source, exact, baseline, page.wait, page.now);
+    expect(found).toEqual({ kind: 'differs', attempts: 1 });
+    expect(page.timeouts).toEqual([1_000]);
+  });
+
+  it('keeps capturing while the screenshots match, and stops at the first that changes', async () => {
+    const page = showing([50, 50, 90]);
+    const found = await captureDifferent(page.source, exact, baseline, page.wait, page.now);
+    expect(found).toEqual({ kind: 'differs', attempts: 3 });
+  });
+
+  it('reports a change that still matches the baseline as a match', async () => {
+    // 42 and 58 each match 50, but not each other: the page changed, and still matches.
+    const page = showing([42, 58]);
+    const found = await captureDifferent(page.source, nearby, baseline, page.wait, page.now);
+    expect(found).toEqual({ kind: 'matches', attempts: 2 });
+  });
+
+  it('ends as unchanged when a screenshot runs out of time at the deadline', async () => {
+    let time = 0;
+    const source = {
+      timeoutMs: 1_000,
+      capture: (timeout: number) => {
+        // Each screenshot takes 300 ms, and fails as Playwright's does with less time than that: the
+        // third, at 950 ms, has 50 ms left.
+        if (timeout < 300) {
+          time += timeout;
+          return Promise.reject(Object.assign(new Error('Timeout'), { name: 'TimeoutError' }));
+        }
+        time += 300;
+        return Promise.resolve(shade(50));
+      },
+    };
+    const wait = (ms: number) => {
+      time += ms;
+      return Promise.resolve();
+    };
+    const found = await captureDifferent(source, exact, baseline, wait, () => time);
+    expect(found).toEqual({ kind: 'unchanged', attempts: 2 });
+  });
+
+  it('lets an error in the first screenshot through', async () => {
+    const source = { timeoutMs: 1_000, capture: () => Promise.reject(new Error('page closed')) };
+    await expect(captureDifferent(source, exact, baseline)).rejects.toThrow('page closed');
+  });
+
+  it("waits out the timeout on a page that holds still, with Playwright's pauses", async () => {
+    const page = showing([50]);
+    const found = await captureDifferent(page.source, exact, baseline, page.wait, page.now);
+    // Playwright's screenshots that start within the second, each given the time left.
+    const starts = startsOf(10).filter((start) => start < 1_000);
+    expect(found).toEqual({ kind: 'unchanged', attempts: starts.length });
+    expect(page.timeouts).toEqual(starts.map((start) => 1_000 - start));
   });
 });

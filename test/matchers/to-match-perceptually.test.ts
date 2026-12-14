@@ -370,15 +370,28 @@ describe('toMatchPerceptually', () => {
       expect(shown.options).toEqual([]);
     });
 
-    it('reports a match against the baseline from a single screenshot', async () => {
+    it('passes on a later screenshot that differs from the one before and from the baseline', async () => {
       saveBaseline(GREY);
-      const shown = fakePage(GREY, RED);
-      const result = await toMatchPerceptually.call(matcherState(true), shown.page, 'shot');
+      const shown = fakePage(GREY, GREY, RED);
+      const result = await toMatchPerceptually.call(matcherState(true), shown.page, 'shot', {
+        timeout: 1_000,
+      });
+      expect(result.pass).toBe(false);
+      expect(shown.options).toHaveLength(3);
+    });
+
+    it('fails once every screenshot has matched the baseline until the timeout', async () => {
+      saveBaseline(GREY);
+      const shown = fakePage(GREY);
+      const result = await toMatchPerceptually.call(matcherState(true), shown.page, 'shot', {
+        timeout: 150,
+      });
       expect(result.pass).toBe(true);
       expect(result.message()).toBe(
-        'toMatchPerceptually not\n\nExpected the screenshot to differ from its baseline, but it matches.',
+        'toMatchPerceptually not\n\nExpected the screenshot to differ from its baseline, but ' +
+          'every screenshot matched it for the whole timeout, 150 ms.',
       );
-      expect(shown.options).toHaveLength(1);
+      expect(shown.options.length).toBeGreaterThan(1);
     });
 
     it('reports a difference, or a change of size, as no match', async () => {
@@ -410,8 +423,11 @@ describe('toMatchPerceptually', () => {
         {
           comparator: counting,
           maxDiffPixels: 3,
+          timeout: 50,
         },
       );
+      // A match within the allowance, until the timeout: later screenshots have the first's
+      // bytes, so they are not compared again.
       expect(result.pass).toBe(true);
       expect(limits).toEqual([3]);
     });

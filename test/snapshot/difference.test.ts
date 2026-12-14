@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PerceptualComparator } from '../../src/compare/comparator.js';
+import type { ImageComparator } from '../../src/compare/types.js';
 import { encodePng } from '../../src/image/png.js';
 import { expectDifference } from '../../src/snapshot/match.js';
 import type { Tolerance } from '../../src/snapshot/types.js';
@@ -49,19 +50,62 @@ describe('expectDifference', () => {
     expect(store.baseline).toBeNull();
   });
 
-  it('reports a match from one screenshot, given the whole timeout', async () => {
-    const page = shows(GREY, 3_000);
+  it('reports a match when every screenshot matches until the timeout', async () => {
+    const page = shows(GREY, 120);
+    // A clock that moves only by the pauses, so the schedule is exact under any load.
+    let time = 0;
+    const wait = (ms: number): Promise<void> => {
+      time += ms;
+      return Promise.resolve();
+    };
+    const result = await expectDifference(
+      {
+        source: page.source,
+        store: new MemoryStore(GREY),
+        comparator: new PerceptualComparator(),
+        tolerance: {},
+      },
+      wait,
+      () => time,
+    );
+    expect(result).toEqual({
+      differs: false,
+      message:
+        'Expected the screenshot to differ from its baseline, but every screenshot matched it ' +
+        'for the whole timeout, 120 ms.',
+    });
+    // Screenshots at 0 and 100 ms; the next pause ends at the deadline.
+    expect(page.timeouts).toEqual([120, 20]);
+  });
+
+  it('reports a page that changes and still matches its baseline as a match', async () => {
+    // Changed when the first channels are more than 10 levels apart: 42 and 58 each match 50,
+    // but not each other.
+    const nearby: ImageComparator = {
+      compare: (expected, actual) => ({
+        width: 4,
+        height: 4,
+        differing: Math.abs(expected.data[0]! - actual.data[0]!) > 10 ? 16 : 0,
+        notes: [],
+      }),
+      diff: () => {
+        throw new Error('not called');
+      },
+    };
+    const level = (v: number): Buffer => encodePng(solid(4, 4, [v, v, v, 255]));
+    const shots = [level(42), level(58)];
     const result = await expectDifference({
-      source: page.source,
-      store: new MemoryStore(GREY),
-      comparator: new PerceptualComparator(),
+      source: { timeoutMs: 1_000, capture: () => Promise.resolve(shots.shift() ?? level(58)) },
+      store: new MemoryStore(level(50)),
+      comparator: nearby,
       tolerance: {},
     });
     expect(result).toEqual({
       differs: false,
-      message: 'Expected the screenshot to differ from its baseline, but it matches.',
+      message:
+        'Expected the screenshot to differ from its baseline, but after the page changed it ' +
+        'matched again.',
     });
-    expect(page.timeouts).toEqual([3_000]);
   });
 
   it('finds a visible change, or a change of size, and records nothing', async () => {
