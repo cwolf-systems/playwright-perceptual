@@ -16,6 +16,8 @@ message, fails faster, and passes a byte-identical screenshot without decoding i
   differs from the baseline and fails if it still matches, and a page that holds still fails at
   the timeout, with a message that says so. A first screenshot that differs passes at once, as
   before.
+- **`PerceptualError` is abstract**: each error the package throws is one of its four subclasses,
+  and carries a `kind`.
 - **`isShifted` is removed**: `createShiftDetector()` is the one shift detector. `isShifted` kept
   one tile cache shared by every call, so a `Pixels` object that changed between calls could be
   judged from its old tiles; a detector keeps its own.
@@ -67,6 +69,11 @@ message, fails faster, and passes a byte-identical screenshot without decoding i
   87.7 ms, at 196,195 bytes rather than 191,164 (+2.6%).
 
 ### Added
+
+- **Errors carry a `kind`**: `invalid-option`, `image-size`, `invalid-image` or `png-decode`.
+  `isPerceptualError(error)` narrows a caught value to `AnyPerceptualError`, the union of the four,
+  so a `switch` on `kind` reads each kind's fields and the compiler checks every kind is handled.
+  `PerceptualErrorKind` names the kinds.
 
 - **Where the change is.** A comparison reports `where`: `peak`, the counted pixel with the largest
   ΔE00 (`{ x, y, deltaE }`, the first in reading order on a tie), and `bounds`, the smallest box

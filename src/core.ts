@@ -50,6 +50,9 @@ export {
   InvalidImageError,
   InvalidOptionError,
   PerceptualError,
+  isPerceptualError,
   PngDecodeError,
+  type AnyPerceptualError,
   type ImageRole,
+  type PerceptualErrorKind,
 } from './errors.js';

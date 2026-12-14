@@ -5,6 +5,9 @@
 ```ts
 
 // @public
+export type AnyPerceptualError = InvalidOptionError | ImageSizeError | InvalidImageError | PngDecodeError;
+
+// @public
 export type Artifact = 'expected' | 'actual' | 'diff';
 
 // @public
@@ -104,12 +107,16 @@ export class ImageSizeError extends PerceptualError {
         readonly height: number;
     };
     // (undocumented)
+    readonly kind = "image-size";
+    // (undocumented)
     name: string;
 }
 
 // @public
 export class InvalidImageError extends PerceptualError {
     constructor(role: ImageRole, reason: string);
+    // (undocumented)
+    readonly kind = "invalid-image";
     // (undocumented)
     name: string;
     // (undocumented)
@@ -122,6 +129,8 @@ export class InvalidImageError extends PerceptualError {
 export class InvalidOptionError extends PerceptualError {
     constructor(option: string, value: unknown, expected: string);
     // (undocumented)
+    readonly kind = "invalid-option";
+    // (undocumented)
     name: string;
     // (undocumented)
     readonly option: string;
@@ -131,6 +140,9 @@ export class InvalidOptionError extends PerceptualError {
 
 // @public
 export function isAntialiased(image: Pixels, other: Pixels, x: number, y: number): boolean;
+
+// @public
+export function isPerceptualError(error: unknown): error is AnyPerceptualError;
 
 // @public
 export interface Lab {
@@ -206,10 +218,15 @@ export interface PerceptualComparison extends Comparison {
 }
 
 // @public
-export class PerceptualError extends Error {
+export abstract class PerceptualError extends Error {
+    // (undocumented)
+    abstract readonly kind: PerceptualErrorKind;
     // (undocumented)
     name: string;
 }
+
+// @public
+export type PerceptualErrorKind = AnyPerceptualError['kind'];
 
 // @public
 export interface PixelBox {
@@ -244,6 +261,8 @@ export class PngDecodeError extends PerceptualError {
     constructor(source: string, options: {
         cause: unknown;
     });
+    // (undocumented)
+    readonly kind = "png-decode";
     // (undocumented)
     name: string;
 }
