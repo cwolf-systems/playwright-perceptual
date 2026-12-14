@@ -77,6 +77,33 @@ replaces the comparator for itself, and a suite can't unset its defaults for one
 image whose data doesn't hold exactly its width × height RGBA pixels throws `InvalidImageError`;
 an unreadable baseline throws `PngDecodeError`.
 
+Each of these is a `PerceptualError` with a `kind`: `invalid-option`, `image-size`,
+`invalid-image` or `png-decode`. `isPerceptualError` recognises a caught value by what it checks:
+an `Error` whose `kind` is one of the four, with that kind's name and the fields it promises. Its
+class isn't checked, so an error from a second copy of the package counts, as does any error that
+matches all three; one that only borrows a `kind` doesn't. It narrows the value so that a `switch`
+on `kind` reads each kind's own fields, and the compiler checks every kind is handled:
+
+```ts
+import { compareImages, isPerceptualError } from '@cwolf-systems/playwright-perceptual/core';
+
+try {
+  compareImages(expected, actual);
+} catch (error) {
+  if (!isPerceptualError(error)) throw error;
+  switch (error.kind) {
+    case 'invalid-option':
+      console.error(`Option ${error.option} is out of range`);
+      break;
+    case 'image-size':
+    case 'invalid-image':
+    case 'png-decode':
+      console.error(error.message);
+      break;
+  }
+}
+```
+
 ## Choosing a tolerance
 
 Start with the defaults. Renders that differ only in colour, such as the same scene through

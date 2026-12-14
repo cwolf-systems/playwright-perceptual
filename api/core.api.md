@@ -5,6 +5,9 @@
 ```ts
 
 // @public
+export type AnyPerceptualError = InvalidOptionError | ImageSizeError | InvalidImageError | PngDecodeError;
+
+// @public
 export type Artifact = 'expected' | 'actual' | 'diff';
 
 // @public
@@ -104,14 +107,18 @@ export class ImageSizeError extends PerceptualError {
         readonly height: number;
     };
     // (undocumented)
-    name: string;
+    readonly kind = "image-size";
+    // (undocumented)
+    readonly name: "ImageSizeError";
 }
 
 // @public
 export class InvalidImageError extends PerceptualError {
     constructor(role: ImageRole, reason: string);
     // (undocumented)
-    name: string;
+    readonly kind = "invalid-image";
+    // (undocumented)
+    readonly name: "InvalidImageError";
     // (undocumented)
     readonly reason: string;
     // (undocumented)
@@ -122,7 +129,9 @@ export class InvalidImageError extends PerceptualError {
 export class InvalidOptionError extends PerceptualError {
     constructor(option: string, value: unknown, expected: string);
     // (undocumented)
-    name: string;
+    readonly kind = "invalid-option";
+    // (undocumented)
+    readonly name: "InvalidOptionError";
     // (undocumented)
     readonly option: string;
     // (undocumented)
@@ -131,6 +140,9 @@ export class InvalidOptionError extends PerceptualError {
 
 // @public
 export function isAntialiased(image: Pixels, other: Pixels, x: number, y: number): boolean;
+
+// @public
+export function isPerceptualError(error: unknown): error is AnyPerceptualError;
 
 // @public
 export interface Lab {
@@ -206,10 +218,15 @@ export interface PerceptualComparison extends Comparison {
 }
 
 // @public
-export class PerceptualError extends Error {
+export abstract class PerceptualError extends Error {
+    // (undocumented)
+    abstract readonly kind: PerceptualErrorKind;
     // (undocumented)
     name: string;
 }
+
+// @public
+export type PerceptualErrorKind = AnyPerceptualError['kind'];
 
 // @public
 export interface PixelBox {
@@ -245,7 +262,9 @@ export class PngDecodeError extends PerceptualError {
         cause: unknown;
     });
     // (undocumented)
-    name: string;
+    readonly kind = "png-decode";
+    // (undocumented)
+    readonly name: "PngDecodeError";
 }
 
 // @public

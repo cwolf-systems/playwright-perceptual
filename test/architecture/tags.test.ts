@@ -77,8 +77,8 @@ const TAG_PROBES: readonly Probe[] = [
     'src/errors.ts',
     edit(
       'src/errors.ts',
-      'export class PerceptualError',
-      '/** @internal */\nexport class PerceptualError',
+      'export abstract class PerceptualError',
+      '/** @internal */\nexport abstract class PerceptualError',
     ),
     'PerceptualError is public but tagged @internal',
   ],
