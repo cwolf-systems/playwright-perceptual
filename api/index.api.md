@@ -26,12 +26,28 @@ export interface ChangeLocation {
 }
 
 // @public
+export type ChoiceUnder<Defaults extends MatcherDefaults> = Defaults extends {
+    readonly comparator: ImageComparator;
+} ? ComparatorOverride : ComparatorChoice;
+
+// @public
 export type ColorDifference = (expected: Lab, actual: Lab) => number;
 
 // @public
-export interface ComparatorOption {
+export type ComparatorChoice = (CompareOptions & {
+    readonly comparator?: never;
+}) | ({
+    readonly comparator: ImageComparator;
+} & {
+    readonly [Option in keyof CompareOptions]?: never;
+});
+
+// @public
+export type ComparatorOverride = {
     readonly comparator?: ImageComparator;
-}
+} & {
+    readonly [Option in keyof CompareOptions]?: never;
+};
 
 // @public
 export interface ComparatorParts {
@@ -64,7 +80,9 @@ export interface Comparison {
 }
 
 // @public
-export function createPerceptualMatchers(defaults?: MatcherDefaults): PerceptualMatchers;
+export function createPerceptualMatchers<const Defaults extends MatcherDefaults = {
+    readonly comparator?: never;
+}>(defaults?: Defaults): PerceptualMatchers<ChoiceUnder<Defaults>>;
 
 // @public
 export function createShiftDetector(): NoiseDetector;
@@ -172,7 +190,7 @@ export interface Lab {
 }
 
 // @public
-export type MatcherDefaults = Omit<PerceptualScreenshotOptions, 'clip' | 'mask'> & Pick<PerceptualPixelOptions, 'within'>;
+export type MatcherDefaults = Omit<ScreenshotSettings, 'clip' | 'mask'> & PixelSettings & ComparatorChoice;
 
 // @public (undocumented)
 export interface MatchRequest {
@@ -249,23 +267,19 @@ export abstract class PerceptualError extends Error {
 export type PerceptualErrorKind = AnyPerceptualError['kind'];
 
 // @public
-export type PerceptualMatchers = {
-    readonly toMatchPerceptually: ToMatchPerceptually;
-    readonly toBePerceptuallyNear: ToBePerceptuallyNear;
+export type PerceptualMatchers<Choice = ComparatorChoice> = {
+    readonly toMatchPerceptually: ToMatchPerceptually<Choice>;
+    readonly toBePerceptuallyNear: ToBePerceptuallyNear<Choice>;
 };
 
 // @public (undocumented)
-export const perceptualMatchers: PerceptualMatchers;
+export const perceptualMatchers: PerceptualMatchers<ComparatorChoice>;
 
 // @public (undocumented)
-export interface PerceptualPixelOptions extends CompareOptions, ComparatorOption {
-    readonly within?: number;
-}
+export type PerceptualPixelOptions<Choice = ComparatorChoice> = PixelSettings & Choice;
 
 // @public (undocumented)
-export interface PerceptualScreenshotOptions extends CompareOptions, Tolerance, CaptureOptions, ComparatorOption {
-    readonly timeout?: number;
-}
+export type PerceptualScreenshotOptions<Choice = ComparatorChoice> = ScreenshotSettings & Choice;
 
 // @public
 export interface PixelBox {
@@ -296,6 +310,11 @@ export interface Pixels {
 }
 
 // @public
+export interface PixelSettings {
+    readonly within?: number;
+}
+
+// @public
 export class PngDecodeError extends PerceptualError {
     constructor(source: string, options: {
         cause: unknown;
@@ -314,6 +333,11 @@ export interface RgbaImage {
     readonly height: number;
     // (undocumented)
     readonly width: number;
+}
+
+// @public
+export interface ScreenshotSettings extends Tolerance, CaptureOptions {
+    readonly timeout?: number;
 }
 
 // @public
@@ -340,7 +364,7 @@ export type Timeout = {
 };
 
 // @public (undocumented)
-export type ToBePerceptuallyNear = (this: ExpectMatcherState, actual: RgbaImage, expected: RgbaImage, options?: PerceptualPixelOptions) => MatcherReturnType;
+export type ToBePerceptuallyNear<Choice = ComparatorChoice> = (this: ExpectMatcherState, actual: RgbaImage, expected: RgbaImage, options?: PerceptualPixelOptions<Choice>) => MatcherReturnType;
 
 // @public
 export interface Tolerance {
@@ -350,7 +374,7 @@ export interface Tolerance {
 }
 
 // @public (undocumented)
-export type ToMatchPerceptually = (this: ExpectMatcherState, target: Page | Locator, name: string, options?: PerceptualScreenshotOptions) => Promise<MatcherReturnType>;
+export type ToMatchPerceptually<Choice = ComparatorChoice> = (this: ExpectMatcherState, target: Page | Locator, name: string, options?: PerceptualScreenshotOptions<Choice>) => Promise<MatcherReturnType>;
 
 // @public
 export type UpdateMode = 'all' | 'changed' | 'missing' | 'none' | 'default';

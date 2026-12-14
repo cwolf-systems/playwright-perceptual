@@ -7,7 +7,12 @@ import type {
   PageScreenshotOptions,
 } from '@playwright/test';
 import { expectDifference, matchSnapshot, type Timeout } from '../snapshot/index.js';
-import type { MatcherDefaults, PerceptualScreenshotOptions, ToMatchPerceptually } from './types.js';
+import type {
+  AnyChoice,
+  MatcherDefaults,
+  PerceptualScreenshotOptions,
+  ToMatchPerceptually,
+} from './types.js';
 import { envFromTestInfo } from './env.js';
 import { CAPTURE_DEFAULTS, comparatorFor, resolveMatcherOptions } from './options.js';
 
@@ -34,7 +39,7 @@ const timeoutOf = (ms: number): Timeout =>
 
 function screenshotOf(
   target: Page | Locator,
-  options: PerceptualScreenshotOptions,
+  options: PerceptualScreenshotOptions<AnyChoice>,
 ): (timeout: Timeout) => Promise<Buffer> {
   const { animations, caret, scale, mask, maskColor, omitBackground, style, fullPage, clip } = {
     ...CAPTURE_DEFAULTS,
@@ -65,12 +70,14 @@ function screenshotOf(
 }
 
 /** @internal */
-export function createToMatchPerceptually(defaults: MatcherDefaults): ToMatchPerceptually {
+export function createToMatchPerceptually(
+  defaults: MatcherDefaults,
+): ToMatchPerceptually<AnyChoice> {
   return async function toMatchPerceptually(
     this: ExpectMatcherState,
     target: Page | Locator,
     name: string,
-    overrides: PerceptualScreenshotOptions = {},
+    overrides: PerceptualScreenshotOptions<AnyChoice> = {},
   ): Promise<MatcherReturnType> {
     const options = resolveMatcherOptions(defaults, overrides);
     const { store, mode, announce } = envFromTestInfo(name);

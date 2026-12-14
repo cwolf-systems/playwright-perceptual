@@ -3,11 +3,15 @@ import { PerceptualComparator } from '../../src/compare/comparator.js';
 import { InvalidOptionError } from '../../src/errors.js';
 import { resolveMatcherOptions } from '../../src/matchers/options.js';
 import type {
+  MatcherDefaults,
   PerceptualPixelOptions,
   PerceptualScreenshotOptions,
 } from '../../src/matchers/types.js';
 
 type Options = PerceptualScreenshotOptions & PerceptualPixelOptions;
+
+/** Options as JavaScript can pass them, past what the types allow: the run-time check's case. */
+const untyped = (options: object): MatcherDefaults => options;
 
 const comparator = new PerceptualComparator();
 
@@ -40,19 +44,19 @@ describe('resolveMatcherOptions', () => {
   });
 
   it('refuses a comparator given with options for the comparator it replaces', () => {
-    expect(() => resolveMatcherOptions({}, { comparator, maxDeltaE: 2 })).toThrow(
+    expect(() => resolveMatcherOptions({}, untyped({ comparator, maxDeltaE: 2 }))).toThrow(
       'maxDeltaE must be left out where a comparator is given, since the comparator replaces the one it configures, got 2',
     );
-    expect(() => resolveMatcherOptions({ comparator, ignoreShifts: false }, {})).toThrow(
+    expect(() => resolveMatcherOptions(untyped({ comparator, ignoreShifts: false }), {})).toThrow(
       InvalidOptionError,
     );
   });
 
   it("refuses an assertion's comparison options under a suite's comparator", () => {
-    expect(() => resolveMatcherOptions({ comparator }, { maxDeltaE: 2 })).toThrow(
+    expect(() => resolveMatcherOptions({ comparator }, untyped({ maxDeltaE: 2 }))).toThrow(
       InvalidOptionError,
     );
-    expect(() => resolveMatcherOptions({ comparator }, { ignoreRounding: true })).toThrow(
+    expect(() => resolveMatcherOptions({ comparator }, untyped({ ignoreRounding: true }))).toThrow(
       InvalidOptionError,
     );
   });

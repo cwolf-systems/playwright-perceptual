@@ -16,6 +16,12 @@ message, fails faster, and passes a byte-identical screenshot without decoding i
   differs from the baseline and fails if it still matches, and a page that holds still fails at
   the timeout, with a message that says so. A first screenshot that differs passes at once, as
   before.
+- **Comparison options beside a comparator don't compile.** `ComparatorOption` is replaced by
+  `ComparatorChoice`, the perceptual comparator's options or a `comparator`, never both, and the
+  matchers of a suite made with its own `comparator` take a `ComparatorOverride`: another
+  comparator, but no comparison options. `createPerceptualMatchers` is generic in its defaults to
+  say which, and `PerceptualMatchers`, the option types and the matcher types take the choice as
+  a type parameter, defaulting to `ComparatorChoice`. The run-time check stays, for JavaScript.
 - **A screenshot source's timeout is a `Timeout`**, `{ kind: 'limited', ms }` or
   `{ kind: 'unlimited' }`, in place of a number where `Infinity` meant no limit:
   `ScreenshotSource.timeout` for the whole wait, and the argument to `capture` for the time left.
@@ -170,10 +176,10 @@ message, fails faster, and passes a byte-identical screenshot without decoding i
 
 ### Docs
 
-- **Where suite options and an assertion's `comparator` meet** is in the extending guide, with an
-  example, and on the `comparator` option's doc comment: comparison options under a suite's
-  `comparator` are refused; an assertion's own `comparator` under a suite's `maxDeltaE` is
-  accepted, and the suite's value doesn't apply to it. The rule is the one under "Changed" above.
+- **Where suite options and an assertion's `comparator` meet** is in the extending guide, with
+  examples: comparison options beside or under a `comparator` are refused, by the types and at
+  run time; an assertion's own `comparator` under a suite's `maxDeltaE` is accepted, and the
+  suite's value doesn't apply to it.
 
 ## 0.3.0 (2026-11-28)
 
