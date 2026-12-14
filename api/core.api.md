@@ -279,8 +279,8 @@ export interface RgbaImage {
 
 // @public
 export interface ScreenshotSource {
-    capture(timeoutMs: number): Promise<Buffer>;
-    readonly timeoutMs: number;
+    capture(timeout: Timeout): Promise<Buffer>;
+    readonly timeout: Timeout;
 }
 
 // @public
@@ -291,6 +291,14 @@ export interface SnapshotStore {
     // (undocumented)
     writeBaseline(png: Buffer): Promise<void>;
 }
+
+// @public
+export type Timeout = {
+    readonly kind: 'limited';
+    readonly ms: number;
+} | {
+    readonly kind: 'unlimited';
+};
 
 // @public
 export interface Tolerance {

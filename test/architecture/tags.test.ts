@@ -51,8 +51,8 @@ const TAG_PROBES: readonly Probe[] = [
     'src/snapshot/ports.ts',
     edit(
       'src/snapshot/ports.ts',
-      '  readonly timeoutMs: number;',
-      '  /** @internal */\n  readonly timeoutMs: number;',
+      '  readonly timeout: Timeout;',
+      '  /** @internal */\n  readonly timeout: Timeout;',
     ),
     '@internal outside a tag',
   ],

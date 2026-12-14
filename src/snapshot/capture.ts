@@ -1,5 +1,6 @@
 import { decodePng, type RgbaImage } from '../image/index.js';
 import type { Comparison } from '../compare/index.js';
+import { deadlineAfter, passed, pauseWithin, timeLeft } from './deadline.js';
 import type { ScreenshotSource } from './ports.js';
 
 /** @internal */
@@ -99,17 +100,17 @@ export async function captureStable(
   wait: Wait = sleep,
   now: Clock = Date.now,
 ): Promise<Capture> {
-  const deadline = now() + source.timeoutMs;
-  const remaining = (): number => Math.max(0, deadline - now());
+  const deadline = deadlineAfter(source.timeout, now());
+  const over = (): boolean => passed(deadline, now());
   let previous: Shot | null = null;
   let unstable: Unstable | null = null;
   for (let attempts = 1; ; attempts++) {
-    if (unstable !== null && remaining() === 0) return unstable;
+    if (unstable !== null && over()) return unstable;
     let png: Buffer;
     try {
-      png = await source.capture(remaining());
+      png = await source.capture(timeLeft(deadline, now()));
     } catch (error) {
-      if (unstable !== null && isTimeout(error) && remaining() === 0) return unstable;
+      if (unstable !== null && isTimeout(error) && over()) return unstable;
       throw error;
     }
     const shot = shotOf(png, 'screenshot');
@@ -121,10 +122,10 @@ export async function captureStable(
       const last = judge(previous.image, shot.image);
       if (agrees(last)) return { kind: 'stable', shot, attempts };
       unstable = { kind: 'unstable', shot, previous, last, attempts };
-      if (remaining() === 0) return unstable;
+      if (over()) return unstable;
     }
     previous = shot;
-    await wait(Math.min(pauseAfter(attempts), remaining()));
+    await wait(pauseWithin(deadline, pauseAfter(attempts), now()));
   }
 }
 
@@ -155,17 +156,16 @@ export async function captureDifferent(
   wait: Wait = sleep,
   now: Clock = Date.now,
 ): Promise<Difference> {
-  const deadline = now() + source.timeoutMs;
-  const remaining = (): number => Math.max(0, deadline - now());
+  const deadline = deadlineAfter(source.timeout, now());
+  const over = (): boolean => passed(deadline, now());
   let previous: Shot | null = null;
   for (let attempts = 1; ; attempts++) {
-    if (previous !== null && remaining() === 0)
-      return { kind: 'unchanged', attempts: attempts - 1 };
+    if (previous !== null && over()) return { kind: 'unchanged', attempts: attempts - 1 };
     let png: Buffer;
     try {
-      png = await source.capture(remaining());
+      png = await source.capture(timeLeft(deadline, now()));
     } catch (error) {
-      if (previous !== null && isTimeout(error) && remaining() === 0) {
+      if (previous !== null && isTimeout(error) && over()) {
         return { kind: 'unchanged', attempts: attempts - 1 };
       }
       throw error;
@@ -179,6 +179,6 @@ export async function captureDifferent(
         : { kind: 'differs', attempts };
     }
     previous = shot;
-    await wait(Math.min(pauseAfter(attempts), remaining()));
+    await wait(pauseWithin(deadline, pauseAfter(attempts), now()));
   }
 }

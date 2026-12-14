@@ -3,7 +3,7 @@
 
 export { matchSnapshot, type MatchRequest, type MatchResult } from './match.js';
 export type { Artifact, ScreenshotSource, SnapshotStore } from './ports.js';
-export type { Tolerance, UpdateMode } from './types.js';
+export type { Timeout, Tolerance, UpdateMode } from './types.js';
 
 // Not public: shared with the modules above, tagged so the published types leave it out.
 /** @internal */

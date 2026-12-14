@@ -1,12 +1,14 @@
 // What the snapshot workflow needs from outside it. Adapters, such as the file store, implement
 // these; the workflow and the policy depend only on them.
 
+import type { Timeout } from './types.js';
+
 /** Produces screenshots, and how long to wait for them to stop changing. */
 export interface ScreenshotSource {
-  /** Takes a screenshot within `timeoutMs`, which is Infinity for no limit. */
-  capture(timeoutMs: number): Promise<Buffer>;
-  /** Infinity waits as long as it takes. */
-  readonly timeoutMs: number;
+  /** Takes a screenshot within `timeout`, the time left of the wait. */
+  capture(timeout: Timeout): Promise<Buffer>;
+  /** How long the whole wait may last. */
+  readonly timeout: Timeout;
 }
 
 /** Images a failed or updated comparison leaves behind for the report. */

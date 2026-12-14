@@ -6,7 +6,7 @@ import {
   type DiffedComparison,
   type ImageComparator,
 } from '../compare/index.js';
-import type { Tolerance, UpdateMode } from './types.js';
+import type { Timeout, Tolerance, UpdateMode } from './types.js';
 import {
   captureDifferent,
   captureStable,
@@ -17,6 +17,7 @@ import {
   type Shot,
   type Wait,
 } from './capture.js';
+import { validateTimeout } from './deadline.js';
 import { decide } from './policy.js';
 import type { Artifact, ScreenshotSource, SnapshotStore } from './ports.js';
 import { judgeWith } from './tolerance.js';
@@ -105,7 +106,7 @@ type Compare = (pair: Pair) => Comparison;
 
 function describe(outcome: Outcome, shot: Shot, request: MatchRequest, compare: Compare): string {
   const { store, source } = request;
-  const unstable = `Screenshots kept changing for ${source.timeoutMs} ms.`;
+  const unstable = `Screenshots kept changing for ${spent(source.timeout)}.`;
   switch (outcome.situation) {
     case 'missing':
       return `A baseline didn't exist at ${store.location}; wrote the actual screenshot.`;
@@ -136,9 +137,13 @@ function diffPair(outcome: Outcome): Pair | null {
   }
 }
 
-const waiting = (timeoutMs: number): string =>
-  Number.isFinite(timeoutMs)
-    ? `waiting up to ${timeoutMs} ms for a stable screenshot`
+/** A whole wait, for messages; only a limited one ends without the page settling. */
+const spent = (timeout: Timeout): string =>
+  timeout.kind === 'limited' ? `${timeout.ms} ms` : 'as long as it took';
+
+const waiting = (timeout: Timeout): string =>
+  timeout.kind === 'limited'
+    ? `waiting up to ${timeout.ms} ms for a stable screenshot`
     : 'waiting for a stable screenshot';
 
 /**
@@ -170,7 +175,7 @@ export async function expectDifference(
     case 'unchanged':
       return {
         differs: false,
-        message: `${expected} every screenshot matched it for the whole timeout, ${source.timeoutMs} ms.`,
+        message: `${expected} every screenshot matched it for the whole timeout, ${spent(source.timeout)}.`,
       };
   }
 }
@@ -178,6 +183,7 @@ export async function expectDifference(
 /** Compares a stable screenshot with its baseline and applies the update mode's policy. */
 export async function matchSnapshot(request: MatchRequest): Promise<MatchResult> {
   const { source, store, comparator, tolerance, mode } = request;
+  validateTimeout(source.timeout);
   const log: string[] = [];
   const baselinePng = await store.readBaseline();
 
@@ -200,7 +206,7 @@ export async function matchSnapshot(request: MatchRequest): Promise<MatchResult>
         ? { kind: 'unread' }
         : { kind: 'read', baseline: shotOf(baselinePng, store.location) };
   const judge = judgeWith(comparator, tolerance);
-  log.push(waiting(source.timeoutMs));
+  log.push(waiting(source.timeout));
   const capture = await captureStable(
     source,
     judge,
