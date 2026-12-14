@@ -67,17 +67,17 @@ Screenshot options (`animations`, `caret`, `scale`, `mask`, `maskColor`, `omitBa
 `style`, and for pages `clip` and `fullPage`) pass through to `screenshot()` with
 `toHaveScreenshot`'s defaults: animations disabled, caret hidden, CSS scale.
 
-Options are checked at the start of each assertion. Out-of-range options throw
-`InvalidOptionError`. Options for the perceptual comparator (`maxDeltaE`, `ignoreAntialiasing`,
-`ignoreShifts`, `ignoreRounding`) where a `comparator` replaces it, given with a `comparator` in
-the same set of options or in an assertion's options under a suite's `comparator`, don't compile
-in TypeScript, and throw `InvalidOptionError` from JavaScript. The compiler says it as "Type
-'number' is not assignable to type 'undefined'" (or 'boolean') on one of those four: it means a
-`comparator` is in effect, beside it or in the suite. An assertion's own `comparator` over a suite's `maxDeltaE` is fine: the assertion
-replaces the comparator for itself, and a suite can't unset its defaults for one assertion
-([suite defaults](extending.md#defaults-for-a-whole-suite) has an example). An
-image whose data doesn't hold exactly its width × height RGBA pixels throws `InvalidImageError`;
-an unreadable baseline throws `PngDecodeError`.
+Options are checked at the start of each assertion. Out-of-range options throw `InvalidOptionError`.
+Options for the perceptual comparator (`maxDeltaE`, `ignoreAntialiasing`, `ignoreShifts`,
+`ignoreRounding`) where a `comparator` replaces it, given with a `comparator` in the same set of
+options or in an assertion's options under a suite's `comparator`, don't compile in TypeScript, and
+throw `InvalidOptionError` from JavaScript. The compiler says it as "Type 'number' is not assignable
+to type 'undefined'" (or 'true' or 'false' for the flags) on one of those four: it means a
+`comparator` is in effect, beside it or in the suite. An assertion's own `comparator` over a suite's
+`maxDeltaE` is fine: the assertion replaces the comparator for itself, and a suite can't unset its
+defaults for one assertion ([suite defaults](extending.md#defaults-for-a-whole-suite) has an
+example). An image whose data doesn't hold exactly its width × height RGBA pixels throws
+`InvalidImageError`; an unreadable baseline throws `PngDecodeError`.
 
 Each of these is a `PerceptualError` with a `kind`: `invalid-option`, `image-size`,
 `invalid-image` or `png-decode`. `isPerceptualError` recognises a caught value by what it checks:
