@@ -6,7 +6,7 @@ import type {
   Page,
   PageScreenshotOptions,
 } from '@playwright/test';
-import { expectDifference, matchSnapshot } from '../snapshot/match.js';
+import { expectDifference, matchSnapshot } from '../snapshot/index.js';
 import type { MatcherDefaults, PerceptualScreenshotOptions, ToMatchPerceptually } from './types.js';
 import { envFromTestInfo } from './env.js';
 import { CAPTURE_DEFAULTS, comparatorFor, resolveMatcherOptions } from './options.js';

@@ -141,6 +141,11 @@
   fails when the build's API differs from the report, so a change to the public API is visible in
   the pull request that makes it. A new dev dependency, `@microsoft/api-extractor`; nothing changes
   in the published package.
+- **The layers between modules are checked.** `tools/modules.json` lists the modules in `src/` by
+  layer. A unit test resolves every import in `src/` with the compiler and checks that a module
+  imports only lower layers, each through its `index.ts`, never its own `index.ts`, and never with
+  `import()`; ESLint's rules, generated from the same list, give the message in the editor. No
+  public name changes.
 
 ## 0.3.0 (2026-11-28)
 

@@ -1,8 +1,11 @@
-import { PerceptualComparator } from '../compare/comparator.js';
-import { validateCompareOptions } from '../compare/options.js';
-import type { CompareOptions, ImageComparator } from '../compare/types.js';
+import {
+  PerceptualComparator,
+  validateCompareOptions,
+  type CompareOptions,
+  type ImageComparator,
+} from '../compare/index.js';
 import { InvalidOptionError } from '../errors.js';
-import { validateTolerance } from '../snapshot/tolerance.js';
+import { validateTolerance } from '../snapshot/index.js';
 import type {
   ComparatorOption,
   MatcherDefaults,

@@ -1,5 +1,5 @@
-import { luma } from '../color/rgb.js';
-import type { RgbaImage } from '../image/types.js';
+import { luma } from '../color/index.js';
+import type { RgbaImage } from '../image/index.js';
 
 const CHANNELS = 4;
 const OPAQUE = 255;

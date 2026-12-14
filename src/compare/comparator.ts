@@ -1,11 +1,20 @@
-import { deltaE2000 } from '../color/ciede2000.js';
-import { rgbToLab } from '../color/cielab.js';
-import { ROUNDING_LEVELS, withinLevels } from '../color/rgb.js';
+import {
+  deltaE2000,
+  rgbToLab,
+  ROUNDING_LEVELS,
+  withinLevels,
+  type ColorDifference,
+  type Lab,
+} from '../color/index.js';
 import { ImageSizeError, InvalidOptionError } from '../errors.js';
-import { isAntialiasedEitherWay } from '../image/antialiasing.js';
-import { assertRgbaImage, Raster } from '../image/raster.js';
-import { createShiftDetector } from '../image/shift.js';
-import type { ColorDifference, Lab } from '../color/types.js';
+import {
+  assertRgbaImage,
+  createShiftDetector,
+  isAntialiasedEitherWay,
+  Raster,
+  type NoiseDetector,
+  type RgbaImage,
+} from '../image/index.js';
 import type {
   ComparatorParts,
   CompareOptions,
@@ -15,7 +24,6 @@ import type {
   PerceptualComparison,
   PixelCount,
 } from './types.js';
-import type { NoiseDetector, RgbaImage } from '../image/types.js';
 import { DiffImage } from './diff-image.js';
 import { Histogram } from './histogram.js';
 import { notes, type Findings } from './notes.js';

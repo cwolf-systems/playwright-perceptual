@@ -1,4 +1,4 @@
-import { blue, green, red, ROUNDING_LEVELS } from '../color/rgb.js';
+import { blue, green, red, ROUNDING_LEVELS } from '../color/index.js';
 import type { NoiseDetector, Pixels } from './types.js';
 
 // Content moved by less than a pixel keeps its colour: over a box, each channel's total changes

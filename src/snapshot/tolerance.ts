@@ -1,5 +1,5 @@
 import { InvalidOptionError } from '../errors.js';
-import type { ImageComparator } from '../compare/types.js';
+import type { ImageComparator } from '../compare/index.js';
 import type { Judge } from './capture.js';
 import type { Tolerance } from './types.js';
 

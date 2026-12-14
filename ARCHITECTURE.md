@@ -19,16 +19,42 @@ src/
   matchers/     the two matchers, their defaults and the factory that builds them
 ```
 
-Each folder keeps its shared types in its own `types.ts`. `core.ts` and `index.ts` name every public
-export, grouped by layer, so a type is public only once it is listed there; there are no other
-barrels. What they export, with every signature, is recorded in `api/index.api.md` and
-`api/core.api.md`, and CI checks the build against them. The snapshot workflow's ports,
-`ScreenshotSource` and `SnapshotStore`, are in `snapshot/ports.ts`: the file store implements them,
-and the workflow and its policy import only them. Imports point up the list, from `matchers/` down
-to `color/`. `color/` knows nothing of images, `compare/` nothing of Playwright, and `snapshot/`
-only sees an `ImageComparator`, a `ScreenshotSource` and a `SnapshotStore`. Only `matchers/env.ts`
-imports `@playwright/test` at runtime: it turns the running test into a `SnapshotStore` and an
-update mode.
+Each folder in `src/` is a module, and so is each file in `src/` itself. `tools/modules.json` lists
+them by layer, lowest first: `color` and `errors`; `image`; `compare`; `snapshot`; `matchers` and
+`core`, side by side; `index`. A module imports only modules in lower layers, and a folder module
+only through its `index.ts`, its surface for the modules above it. Inside a folder, files import
+each other freely, but not the folder's own `index.ts`, which would make a cycle; each folder keeps
+its shared types in its own `types.ts`. Nothing in `src/` uses `import()` or `createRequire`, or
+imports the package by its own name. `core.ts` sits beside `matchers/` rather than above it, so it
+cannot import the matchers, and `./core` never loads Playwright.
+
+`test/architecture/` is the check: it resolves every import in `src/` with the compiler, wherever
+its file sits and however its path is spelled, and holds it to the list, and it holds the list to
+`src/`. ESLint's import rules are generated from the same list (`tools/modules.mjs` reads it for
+both) and match an import's text, so the message comes in the editor, naming the file to import
+through. A new module is added to the list, with an `index.ts` if it is a folder.
+
+A folder's `index.ts` serves every module above it, so importing a module loads all of it. In
+Node, `./core` evaluates the snapshot module's file store and update policy too, which only the
+matchers use; bundlers drop them, as the package has no side effects. A module that is heavy to
+load joins an `index.ts` only if everything that imports the folder may load it.
+
+An export is one of three things:
+
+- **Inside its folder only**: exported by a file, not by the folder's `index.ts`.
+- **Shared inside the package**: in a folder's `index.ts`, under its "Not public" heading, for the
+  modules above it.
+- **Public**: named in `core.ts` or `index.ts`, which list every public name explicitly, grouped by
+  layer. Nothing else is public, whatever else it is exported from. `api/index.api.md` and
+  `api/core.api.md` record the public API with every signature, and CI checks the build against
+  them.
+
+The snapshot workflow's ports, `ScreenshotSource` and `SnapshotStore`, are in `snapshot/ports.ts`:
+the file store implements them, and the workflow and its policy import only them. `color/` knows
+nothing of images, `compare/` nothing of Playwright, and `snapshot/` only sees an
+`ImageComparator`, a `ScreenshotSource` and a `SnapshotStore`. Only `matchers/env.ts` imports
+`@playwright/test` at runtime: it turns the running test into a `SnapshotStore` and an update
+mode.
 
 ## Positions
 

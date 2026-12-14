@@ -5,9 +5,9 @@ import type {
   Page,
   PageScreenshotOptions,
 } from '@playwright/test';
-import type { CompareOptions, ImageComparator } from '../compare/types.js';
-import type { RgbaImage } from '../image/types.js';
-import type { Tolerance } from '../snapshot/types.js';
+import type { CompareOptions, ImageComparator } from '../compare/index.js';
+import type { RgbaImage } from '../image/index.js';
+import type { Tolerance } from '../snapshot/index.js';
 
 /** Options passed to `screenshot()`. */
 export type CaptureOptions = Pick<

@@ -1,0 +1,35 @@
+{
+  "$comment": "The modules in src/, by layer, lowest first. A module imports only modules in lower layers, and only through their surface: index.ts for a folder, the file itself otherwise. tools/modules.mjs reads this; ESLint and test/architecture/ check src/ against it. See ARCHITECTURE.md.",
+  "layers": [
+    [
+      { "name": "color", "role": "packed RGB, sRGB to CIELAB, CIEDE2000" },
+      { "name": "errors", "role": "PerceptualError and one subclass per failure" }
+    ],
+    [
+      {
+        "name": "image",
+        "role": "pixel access, PNG decoding, the anti-aliasing and shift detectors"
+      }
+    ],
+    [
+      {
+        "name": "compare",
+        "role": "PerceptualComparator, its options, histogram and diff image, failure wording"
+      }
+    ],
+    [
+      {
+        "name": "snapshot",
+        "role": "the toHaveScreenshot workflow: allowance, stable capture, update policy, storage"
+      }
+    ],
+    [
+      { "name": "matchers", "role": "the two matchers, their defaults and the factory" },
+      {
+        "name": "core",
+        "role": "the ./core entry point: the public API without the matchers, which it must not load"
+      }
+    ],
+    [{ "name": "index", "role": "the main entry point: ./core and the matchers" }]
+  ]
+}

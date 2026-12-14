@@ -1,8 +1,10 @@
 import { test } from '@playwright/test';
-import { updateModeOf } from '../snapshot/policy.js';
-import type { SnapshotStore } from '../snapshot/ports.js';
-import { FileSnapshotStore } from '../snapshot/store.js';
-import type { UpdateMode } from '../snapshot/types.js';
+import {
+  FileSnapshotStore,
+  updateModeOf,
+  type SnapshotStore,
+  type UpdateMode,
+} from '../snapshot/index.js';
 
 /** What a screenshot assertion takes from the running test. */
 export interface Env {
