@@ -38,11 +38,13 @@ line is:
   suite can't unset its defaults for one assertion, so refusing this would leave no way to use
   another comparator under suite defaults.
 
+With `strict`, a comparator of your own as in [Another comparator](#another-comparator):
+
 ```ts
-const expect = base.extend(createPerceptualMatchers({ maxDeltaE: 2 }));
+const tuned = base.extend(createPerceptualMatchers({ maxDeltaE: 2 }));
 
 // Accepted: `strict` judges this assertion, and the suite's maxDeltaE is not used.
-await expect(page).toMatchPerceptually('chart', { comparator: strict });
+await tuned(page).toMatchPerceptually('chart', { comparator: strict });
 ```
 
 ## Another comparator
