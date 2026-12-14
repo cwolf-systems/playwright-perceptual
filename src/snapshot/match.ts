@@ -1,4 +1,4 @@
-import { decodePng, encodePng, type RgbaImage } from '../image/index.js';
+import { encodePng, type RgbaImage } from '../image/index.js';
 import {
   describeComparison,
   describeSize,
@@ -7,7 +7,14 @@ import {
   type ImageComparator,
 } from '../compare/index.js';
 import type { Tolerance, UpdateMode } from './types.js';
-import { captureStable, shotOf, type Capture, type Judge, type Shot } from './capture.js';
+import {
+  captureDifferent,
+  captureStable,
+  shotOf,
+  type Capture,
+  type Judge,
+  type Shot,
+} from './capture.js';
 import { decide } from './policy.js';
 import type { Artifact, ScreenshotSource, SnapshotStore } from './ports.js';
 import { judgeWith } from './tolerance.js';
@@ -133,9 +140,10 @@ const waiting = (timeoutMs: number): string =>
     : 'waiting for a stable screenshot';
 
 /**
- * Whether one screenshot differs from its baseline, as `.not.toMatchPerceptually` asks. It asks
- * for a difference, so it never writes a baseline it would then contradict, and without a
- * baseline there is no difference to find.
+ * Whether the screenshot differs from its baseline, as `.not.toMatchPerceptually` asks, searched
+ * for as Playwright's `.not.toHaveScreenshot` does (see `captureDifferent`). It asks for a
+ * difference, so it never writes a baseline it would then contradict, and without a baseline
+ * there is no difference to find.
  * @internal
  */
 export async function expectDifference(request: DifferenceRequest): Promise<DifferenceResult> {
@@ -144,15 +152,20 @@ export async function expectDifference(request: DifferenceRequest): Promise<Diff
   if (baselinePng === null) {
     return { differs: false, message: `No baseline at ${store.location}.` };
   }
-  const expected = decodePng(baselinePng, store.location);
-  const actual = decodePng(await source.capture(source.timeoutMs), 'screenshot');
-  const judgement = judgeWith(comparator, tolerance)(expected, actual);
-  return judgement.kind === 'compared' && judgement.agrees
-    ? {
+  const baseline = shotOf(baselinePng, store.location);
+  const found = await captureDifferent(source, judgeWith(comparator, tolerance), baseline);
+  const expected = 'Expected the screenshot to differ from its baseline, but';
+  switch (found.kind) {
+    case 'differs':
+      return { differs: true, message: '' };
+    case 'matches':
+      return { differs: false, message: `${expected} after the page changed it matched again.` };
+    case 'unchanged':
+      return {
         differs: false,
-        message: 'Expected the screenshot to differ from its baseline, but it matches.',
-      }
-    : { differs: true, message: '' };
+        message: `${expected} every screenshot matched it for the whole timeout, ${source.timeoutMs} ms.`,
+      };
+  }
 }
 
 /** Compares a stable screenshot with its baseline and applies the update mode's policy. */

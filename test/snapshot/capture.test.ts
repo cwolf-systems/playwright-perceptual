@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { encodePng } from '../../src/image/png.js';
-import { captureStable, type Judge } from '../../src/snapshot/capture.js';
+import { captureDifferent, captureStable, shotOf, type Judge } from '../../src/snapshot/capture.js';
 import { solid } from '../helpers.js';
 
 const shade = (v: number): Buffer => encodePng(solid(2, 2, [v, v, v, 255]));
@@ -164,5 +164,95 @@ describe('captureStable at the deadline', () => {
     failure = 'closed';
     n = 0;
     await expect(captureStable(source, exact, null, time.wait, time.now)).rejects.toBe('closed');
+  });
+});
+
+describe('captureDifferent', () => {
+  /** A page showing `levels` in turn, then the last one, on a clock that moves only by waits. */
+  function showing(levels: readonly number[], timeoutMs = 1_000) {
+    let time = 0;
+    let n = 0;
+    const timeouts: number[] = [];
+    return {
+      timeouts,
+      now: () => time,
+      wait: (ms: number) => {
+        time += ms;
+        return Promise.resolve();
+      },
+      source: {
+        timeoutMs,
+        capture: (timeout: number) => {
+          timeouts.push(timeout);
+          return Promise.resolve(shade(levels[Math.min(n++, levels.length - 1)]!));
+        },
+      },
+    };
+  }
+
+  const baseline = shotOf(shade(50), 'baseline');
+
+  /** Agrees when the two images' first channels are within 10 levels. */
+  const nearby: Judge = (expected, actual) => {
+    const agrees = Math.abs(expected.data[0]! - actual.data[0]!) <= 10;
+    return {
+      kind: 'compared',
+      agrees,
+      comparison: { width: 2, height: 2, differing: agrees ? 0 : 4, notes: [] },
+    };
+  };
+
+  it('stops at a first screenshot that differs from the baseline', async () => {
+    const page = showing([90]);
+    const found = await captureDifferent(page.source, exact, baseline, page.wait, page.now);
+    expect(found).toEqual({ kind: 'differs', attempts: 1 });
+    expect(page.timeouts).toEqual([1_000]);
+  });
+
+  it('keeps capturing while the screenshots match, and stops at the first that changes', async () => {
+    const page = showing([50, 50, 90]);
+    const found = await captureDifferent(page.source, exact, baseline, page.wait, page.now);
+    expect(found).toEqual({ kind: 'differs', attempts: 3 });
+  });
+
+  it('reports a change that still matches the baseline as a match', async () => {
+    // 42 and 58 each match 50, but not each other: the page changed, and still matches.
+    const page = showing([42, 58]);
+    const found = await captureDifferent(page.source, nearby, baseline, page.wait, page.now);
+    expect(found).toEqual({ kind: 'matches', attempts: 2 });
+  });
+
+  it('ends as unchanged when a screenshot runs out of time at the deadline', async () => {
+    let time = 0;
+    const source = {
+      timeoutMs: 1_000,
+      capture: (timeout: number) => {
+        // Each screenshot takes 400 ms, and fails as Playwright's does with less time than that.
+        if (timeout < 400) {
+          time += timeout;
+          return Promise.reject(Object.assign(new Error('Timeout'), { name: 'TimeoutError' }));
+        }
+        time += 400;
+        return Promise.resolve(shade(50));
+      },
+    };
+    const wait = (ms: number) => {
+      time += ms;
+      return Promise.resolve();
+    };
+    const found = await captureDifferent(source, exact, baseline, wait, () => time);
+    expect(found).toEqual({ kind: 'unchanged', attempts: 2 });
+  });
+
+  it('lets an error in the first screenshot through', async () => {
+    const source = { timeoutMs: 1_000, capture: () => Promise.reject(new Error('page closed')) };
+    await expect(captureDifferent(source, exact, baseline)).rejects.toThrow('page closed');
+  });
+
+  it("waits out the timeout on a page that holds still, with Playwright's pauses", async () => {
+    const page = showing([50]);
+    const found = await captureDifferent(page.source, exact, baseline, page.wait, page.now);
+    expect(found).toEqual({ kind: 'unchanged', attempts: 5 });
+    expect(page.timeouts).toEqual([1_000, 1_000, 900, 650, 150]);
   });
 });

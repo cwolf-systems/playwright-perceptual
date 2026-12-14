@@ -32,7 +32,11 @@ It behaves like `toHaveScreenshot`:
   red, anti-aliasing yellow, sub-pixel shifts blue and rounding pale blue. `compareImages` returns
   the same as `where.peak` and `where.bounds`, with pixels counted from 0 at the top left and
   ranges that include both ends.
-- `.not` passes when the screenshot differs from its baseline; it never writes one.
+- `.not` passes when the screenshot differs from its baseline, as Playwright's
+  `.not.toHaveScreenshot` decides it: a first screenshot that differs passes at once. One that
+  matches is followed by more until one changes, which passes if it differs from the baseline and
+  fails if it still matches; a page that holds still fails at the timeout. Without a baseline it
+  fails, and it never writes one.
 
 ## Pixels: `toBePerceptuallyNear`
 

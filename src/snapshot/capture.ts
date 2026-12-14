@@ -124,3 +124,58 @@ export async function captureStable(
     await wait(Math.min(pauseAfter(attempts), remaining()));
   }
 }
+
+/**
+ * How a search for a screenshot that differs from the baseline ended.
+ * @internal
+ */
+export type Difference =
+  /** A screenshot differs from the baseline. */
+  | { readonly kind: 'differs'; readonly attempts: number }
+  /** The page changed, and its new screenshot still matches the baseline. */
+  | { readonly kind: 'matches'; readonly attempts: number }
+  /** Every screenshot matched the baseline until the deadline. */
+  | { readonly kind: 'unchanged'; readonly attempts: number };
+
+/**
+ * Captures until a screenshot differs from the baseline, as Playwright 1.60's
+ * `.not.toHaveScreenshot` does. The first screenshot is compared with the baseline. After that,
+ * each is compared with the one before, and the first that changed decides, by whether it differs
+ * from the baseline. A page that holds still matches until the deadline; with no deadline, it
+ * waits for the page to change.
+ * @internal
+ */
+export async function captureDifferent(
+  source: ScreenshotSource,
+  judge: Judge,
+  baseline: Shot,
+  wait: Wait = sleep,
+  now: Clock = Date.now,
+): Promise<Difference> {
+  const deadline = now() + source.timeoutMs;
+  const remaining = (): number => Math.max(0, deadline - now());
+  let previous: Shot | null = null;
+  for (let attempts = 1; ; attempts++) {
+    if (previous !== null && remaining() === 0)
+      return { kind: 'unchanged', attempts: attempts - 1 };
+    let png: Buffer;
+    try {
+      png = await source.capture(remaining());
+    } catch (error) {
+      if (previous !== null && isTimeout(error) && remaining() === 0) {
+        return { kind: 'unchanged', attempts: attempts - 1 };
+      }
+      throw error;
+    }
+    const shot = shotOf(png, 'screenshot');
+    if (previous === null) {
+      if (!matches(baseline, shot, judge)) return { kind: 'differs', attempts };
+    } else if (!matches(previous, shot, judge)) {
+      return matches(baseline, shot, judge)
+        ? { kind: 'matches', attempts }
+        : { kind: 'differs', attempts };
+    }
+    previous = shot;
+    await wait(Math.min(pauseAfter(attempts), remaining()));
+  }
+}

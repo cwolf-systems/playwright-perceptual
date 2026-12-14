@@ -98,6 +98,13 @@
 
 - Migration: remove the options a custom comparator ignores, and pass a `timeout` ≥ 0.
 
+- **`.not.toMatchPerceptually` decides as Playwright's `.not.toHaveScreenshot` does.** It took
+  one screenshot and failed at once if it matched the baseline. Now a first screenshot that
+  matches is followed by more, with Playwright's pauses, until one changes: it passes if that one
+  differs from the baseline and fails if it still matches, and a page that holds still fails at
+  the timeout, with a message that says so. A first screenshot that differs passes at once, as
+  before.
+
 ### Fixed
 
 - **An image whose data doesn't match its size now throws `InvalidImageError`**, from
