@@ -133,9 +133,6 @@ export class InvalidOptionError extends PerceptualError {
 export function isAntialiased(image: Pixels, other: Pixels, x: number, y: number): boolean;
 
 // @public
-export function isShifted(image: Pixels, other: Pixels, x: number, y: number): boolean;
-
-// @public
 export interface Lab {
     // (undocumented)
     readonly a: number;

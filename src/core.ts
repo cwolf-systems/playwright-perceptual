@@ -11,7 +11,6 @@ export {
   createShiftDetector,
   decodePng,
   isAntialiased,
-  isShifted,
   type NoiseDetector,
   type Pixels,
   type RgbaImage,

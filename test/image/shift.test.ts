@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { Raster } from '../../src/image/raster.js';
-import { conserved, createShiftDetector, isShifted } from '../../src/image/shift.js';
-import type { Pixels, RgbaImage } from '../../src/image/types.js';
+import { conserved, createShiftDetector } from '../../src/image/shift.js';
+import type { NoiseDetector, Pixels, RgbaImage } from '../../src/image/types.js';
 import { setPixel, solid, type Rgba } from '../helpers.js';
+
+// One detector for the file: its tile cache is keyed by each Pixels object, and every test makes
+// its own images.
+const detectShift: NoiseDetector = createShiftDetector();
 
 const WHITE: Rgba = [255, 255, 255, 255];
 const GREY: Rgba = [100, 100, 100, 255];
@@ -19,9 +23,9 @@ function columns(values: readonly number[]): RgbaImage {
 }
 
 const shifted = (expected: RgbaImage, actual: RgbaImage, x: number, y: number): boolean =>
-  isShifted(new Raster(expected), new Raster(actual), x, y);
+  detectShift(new Raster(expected), new Raster(actual), x, y);
 
-describe('isShifted', () => {
+describe('the shift detector', () => {
   it('accepts a soft edge moved by part of a pixel', () => {
     const expected = columns([0, 0, 64, 192, 255, 255]);
     const actual = columns([0, 0, 32, 160, 255, 255]);
@@ -66,7 +70,7 @@ describe('isShifted', () => {
   });
 });
 
-describe('isShifted, on colour a move would have to conserve', () => {
+describe('the shift detector, on colour a move would have to conserve', () => {
   /** An 11×11 image whose pixel (x, y) is `rgba(x, y)`. */
   function image(rgba: (x: number, y: number) => Rgba): RgbaImage {
     const result = solid(11, 11, WHITE);
@@ -140,7 +144,7 @@ describe('isShifted, on colour a move would have to conserve', () => {
   });
 });
 
-describe('isShifted, on a faint tint over a flat dark panel, at every size', () => {
+describe('the shift detector, on a faint tint over a flat dark panel, at every size', () => {
   // Three levels of blue over (20, 24, 30): ΔE00 2.11, and inside the 3×3 range test's slack.
   const panel = (width: number, height: number, blueLevel: number) =>
     solid(width, height, [20, 24, blueLevel, 255]);
@@ -151,7 +155,7 @@ describe('isShifted, on a faint tint over a flat dark panel, at every size', () 
     const actual = new Raster(panel(width, height, 33));
     let count = 0;
     for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) if (isShifted(expected, actual, x, y)) count++;
+      for (let x = 0; x < width; x++) if (detectShift(expected, actual, x, y)) count++;
     }
     return count;
   }
@@ -191,7 +195,7 @@ describe('isShifted, on a faint tint over a flat dark panel, at every size', () 
   });
 });
 
-describe('isShifted, as a box filter', () => {
+describe('the shift detector, as a box filter', () => {
   it('rejects a colour that appears in a corner, where no move from beyond can explain it', () => {
     const actual = solid(4, 4, GREY);
     setPixel(actual, 0, 0, [255, 0, 0, 255]);
@@ -232,7 +236,7 @@ describe('isShifted, as a box filter', () => {
       const after = edge(width, height, at, [32, 160]);
       for (let y = 0; y < height; y++) {
         for (const x of [at, at + 1]) {
-          expect([isShifted(before, after, x, y), isShifted(after, before, x, y)]).toEqual([
+          expect([detectShift(before, after, x, y), detectShift(after, before, x, y)]).toEqual([
             true,
             true,
           ]);
@@ -242,7 +246,7 @@ describe('isShifted, as a box filter', () => {
   });
 });
 
-describe('isShifted, on a drift over texture', () => {
+describe('the shift detector, on a drift over texture', () => {
   const SIZE = 160;
 
   /** A smooth texture, each grey level `level(x, y)` plus `offset(x, y)`, rounded. */
@@ -265,7 +269,7 @@ describe('isShifted, on a drift over texture', () => {
       for (let x = 0; x < SIZE; x++) {
         if (expected.rgbAt(x, y) === actual.rgbAt(x, y)) continue;
         changed++;
-        if (isShifted(expected, actual, x, y)) shifts++;
+        if (detectShift(expected, actual, x, y)) shifts++;
       }
     }
     return shifts / changed;
@@ -306,7 +310,7 @@ describe('isShifted, on a drift over texture', () => {
   });
 });
 
-describe('isShifted, on any move of under a pixel', () => {
+describe('the shift detector, on any move of under a pixel', () => {
   /** A deterministic generator of numbers from 0 to 1. */
   function random(seed: number): () => number {
     let state = seed;
@@ -314,7 +318,7 @@ describe('isShifted, on any move of under a pixel', () => {
   }
 
   /** Bilinear moves of random content `judge` refuses, out of `moves`, each at a random pixel. */
-  function refusedMoves(judge: typeof isShifted, moves: number): number {
+  function refusedMoves(judge: NoiseDetector, moves: number): number {
     const next = random(7);
     const side = 11;
     let refused = 0;
@@ -359,13 +363,13 @@ describe('isShifted, on any move of under a pixel', () => {
     // Random levels are the highest contrast there is: after the move a pixel's old colour often
     // lies outside the colours now next to it, as a colour that went away does. Rendered content
     // keeps flat colour beside its edges; noise does not.
-    const refused = refusedMoves(isShifted, 2_000);
+    const refused = refusedMoves(detectShift, 2_000);
     expect(refused).toBeGreaterThan(1_000);
     expect(refused).toBeLessThan(2_000);
   });
 });
 
-describe('isShifted, asking the pixel both ways round', () => {
+describe('the shift detector, asking the pixel both ways round', () => {
   it('rejects a faint speck that went away, though every box allows it', () => {
     // Thirty levels on one pixel move a 5×5 box's total by less than its slack, and the flat
     // colour left behind lies among the speck's neighbours. Only the speck's own colour, looked
@@ -374,12 +378,12 @@ describe('isShifted, asking the pixel both ways round', () => {
     setPixel(speck, 5, 5, [130, 130, 130, 255]);
     const [before, after] = [new Raster(speck), new Raster(solid(11, 11, GREY))];
     expect(conserved(before, after, 5, 5)).toBe(true);
-    expect(isShifted(before, after, 5, 5)).toBe(false);
-    expect(isShifted(after, before, 5, 5)).toBe(false);
+    expect(detectShift(before, after, 5, 5)).toBe(false);
+    expect(detectShift(after, before, 5, 5)).toBe(false);
   });
 });
 
-describe('isShifted, beside an edge', () => {
+describe('the shift detector, beside an edge', () => {
   /** A `width`×`height` grey image whose pixel (x, y) is `level(x, y)`. */
   function greys(width: number, height: number, level: (x: number, y: number) => number): Raster {
     const result = solid(width, height, WHITE);
@@ -394,14 +398,14 @@ describe('isShifted, beside an edge', () => {
     greys(9, 9, (x) => [40, 40, 40, left, mixed, right, 220, 220, 220][x]!);
 
   it('accepts an edge pixel mixed differently, the colours beside it unchanged', () => {
-    expect(isShifted(edge(40, 160, 220), edge(40, 120, 220), 4, 4)).toBe(true);
+    expect(detectShift(edge(40, 160, 220), edge(40, 120, 220), 4, 4)).toBe(true);
   });
 
   it('rejects the columns beside an edge when they changed colour too', () => {
     // Eight levels lighter either side of the mixture: no rasteriser leaves that, and the light
     // side now lies beyond every colour near it.
     const [before, after] = [edge(40, 160, 220), edge(48, 120, 228)];
-    for (let y = 0; y < 9; y++) expect(isShifted(before, after, 5, y)).toBe(false);
+    for (let y = 0; y < 9; y++) expect(detectShift(before, after, 5, y)).toBe(false);
   });
 
   it('passes a faint change over textured ground beside an edge that did not move: a limit', () => {
@@ -412,11 +416,11 @@ describe('isShifted, beside an edge', () => {
     const ground = (offset: number) =>
       greys(8, 11, (x, y) => (x >= 4 ? 200 : 100 + ((x * 3 + y * 5) % 7) + offset));
     const [before, after] = [ground(0), ground(-3)];
-    for (let x = 0; x < 4; x++) expect(isShifted(before, after, x, 5)).toBe(true);
+    for (let x = 0; x < 4; x++) expect(detectShift(before, after, x, 5)).toBe(true);
   });
 });
 
-describe('isShifted, on a band of new colour one pixel wide', () => {
+describe('the shift detector, on a band of new colour one pixel wide', () => {
   /** An image of `width`×`height` whose pixel (x, y) is `rgb(x, y)`. */
   function image(width: number, height: number, rgb: (x: number, y: number) => Rgba): Raster {
     const result = solid(width, height, WHITE);
@@ -431,7 +435,7 @@ describe('isShifted, on a band of new colour one pixel wide', () => {
     let count = 0;
     for (let y = 0; y < before.height; y++) {
       for (let x = 0; x < before.width; x++) {
-        if (before.rgbAt(x, y) !== after.rgbAt(x, y) && isShifted(before, after, x, y)) count++;
+        if (before.rgbAt(x, y) !== after.rgbAt(x, y) && detectShift(before, after, x, y)) count++;
       }
     }
     return count;
@@ -481,27 +485,16 @@ describe('isShifted, on a band of new colour one pixel wide', () => {
 });
 
 describe('createShiftDetector', () => {
-  it('judges every pixel as isShifted does', () => {
-    const expected = new Raster(columns([0, 0, 64, 192, 255, 255, 40, 90]));
-    const actual = new Raster(columns([0, 0, 32, 160, 255, 255, 60, 90]));
-    const detect = createShiftDetector();
-    for (let y = 0; y < 5; y++) {
-      for (let x = 0; x < 8; x++) {
-        expect(detect(expected, actual, x, y)).toBe(isShifted(expected, actual, x, y));
-      }
-    }
-  });
-
   it('keeps tiles of its own, so a fresh one sees an image that has since changed', () => {
     // One flat grey, which a later call finds much lighter.
     const flat = (level: number) => ({ width: 8, height: 8, rgbAt: () => level * 0x010101 });
     const before: Pixels = flat(100);
     const after = flat(100);
-    expect(isShifted(before, after, 4, 4)).toBe(true);
-    expect(createShiftDetector()(before, after, 4, 4)).toBe(true);
+    const detect = createShiftDetector();
+    expect(detect(before, after, 4, 4)).toBe(true);
     after.rgbAt = () => 140 * 0x010101;
-    // The shared cache behind isShifted still holds the tiles from before the change.
-    expect(isShifted(before, after, 4, 4)).toBe(true);
+    // The first detector's cache still holds the tiles from before the change; a new one's doesn't.
+    expect(detect(before, after, 4, 4)).toBe(true);
     expect(createShiftDetector()(before, after, 4, 4)).toBe(false);
   });
 });

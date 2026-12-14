@@ -71,32 +71,27 @@ the images swapped; a shift detector once. While a shift detector is in use, pix
 in every channel are set aside as rounding before either detector is asked; `ignoreRounding`
 overrides that either way. A detector reads both
 images through `Pixels`, whose `rgbAt(x, y)` gives a colour as `0xRRGGBB`. The built-in ones are
-exported as `isAntialiased` and `isShifted`, so a detector can build on them:
+`isAntialiased` and the detector `createShiftDetector()` returns, so a detector can build on them:
 
 ```ts
 import {
-  isShifted,
+  createShiftDetector,
   PerceptualComparator,
   type NoiseDetector,
 } from '@cwolf-systems/playwright-perceptual';
 
 // Tolerate shifts everywhere except the top 40 rows, where a toolbar is pixel-aligned.
-const shift: NoiseDetector = (image, other, x, y) => y >= 40 && isShifted(image, other, x, y);
+const shifted = createShiftDetector();
+const shift: NoiseDetector = (image, other, x, y) => y >= 40 && shifted(image, other, x, y);
 
 const comparator = new PerceptualComparator({}, { shift });
 ```
 
-`isShifted` keeps a summed-area table of the tiles it has read for each `Pixels` object, in a
-cache shared by every call, so an image must not change between calls. `createShiftDetector()`
-returns a detector with a cache of its own; the comparator makes one for each comparison. Passed
-to a `PerceptualComparator` as its `shift` part, one long-lived detector is fine: each comparison
-passes it new `Pixels` objects, and its cache is keyed by them. Called directly, on `Pixels` that
-can change, make one per pair of images.
-
-```ts
-const shift = createShiftDetector();
-const toolbarAligned: NoiseDetector = (image, other, x, y) => y >= 40 && shift(image, other, x, y);
-```
+A shift detector keeps a summed-area table of the tiles it has read for each `Pixels` object, so
+an image must not change while one detector judges it. Passed to a `PerceptualComparator` as its
+`shift` part, one long-lived detector is fine: each comparison passes it new `Pixels` objects, and
+its cache is keyed by them. Called directly, on `Pixels` that can change, make one per pair of
+images.
 
 ## Other storage
 

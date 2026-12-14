@@ -145,9 +145,6 @@ class TileCache {
   }
 }
 
-/** The cache behind `isShifted` and `conserved`, shared by every call to them. */
-const shared = new TileCache();
-
 /**
  * Whether, in every channel, `to`'s total over `box` around (x, y) lies within what a move of
  * under a pixel in `from` leaves, give or take rounding.
@@ -186,7 +183,8 @@ function moved(from: Tile, to: Tile, box: Box, x: number, y: number): boolean {
  * @internal
  */
 export function conserved(image: Pixels, other: Pixels, x: number, y: number): boolean {
-  return conservedIn(shared.tile(image, x, y), shared.tile(other, x, y), x, y);
+  const tiles = new TileCache();
+  return conservedIn(tiles.tile(image, x, y), tiles.tile(other, x, y), x, y);
 }
 
 function conservedIn(before: Tile, after: Tile, x: number, y: number): boolean {
@@ -196,7 +194,7 @@ function conservedIn(before: Tile, after: Tile, x: number, y: number): boolean {
   return true;
 }
 
-/** `isShifted` with the tiles it reads taken from `tiles`, each looked up once. */
+/** The shift detector's judgement, with the tiles it reads taken from `tiles`, each once. */
 function shifted(tiles: TileCache, image: Pixels, other: Pixels, x: number, y: number): boolean {
   const before = tiles.tile(image, x, y);
   const after = tiles.tile(other, x, y);
@@ -210,20 +208,11 @@ function shifted(tiles: TileCache, image: Pixels, other: Pixels, x: number, y: n
 }
 
 /**
- * Whether pixel (x, y) differs only because content moved by less than a pixel.
- *
- * It keeps the tiles it filters for each image in a cache shared by every call, so an image must
- * not change between calls, and calls should go row by row. For pixels that change, or for
- * images judged at once from several places, use `createShiftDetector`.
- */
-export function isShifted(image: Pixels, other: Pixels, x: number, y: number): boolean {
-  return shifted(shared, image, other, x, y);
-}
-
-/**
- * A shift detector with a tile cache of its own, as `isShifted` judges: for one pair of images,
- * unchanged while judged, row by row. The comparator makes one for each comparison, so its tiles
- * go when the comparison is done.
+ * A shift detector: whether pixel (x, y) differs only because content moved by less than a pixel.
+ * It keeps the tiles it filters for each image in a cache of its own, keyed by the `Pixels`
+ * object, so an image must not change while one detector judges it, and calls should go row by
+ * row. The comparator makes one for each comparison, so its tiles go when the comparison is done;
+ * called directly on images that can change, make one per pair.
  */
 export function createShiftDetector(): NoiseDetector {
   const tiles = new TileCache();

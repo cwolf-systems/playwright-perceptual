@@ -10,6 +10,9 @@
   differs from the baseline and fails if it still matches, and a page that holds still fails at
   the timeout, with a message that says so. A first screenshot that differs passes at once, as
   before.
+- **`isShifted` is removed**: `createShiftDetector()` is the one shift detector. `isShifted` kept
+  one tile cache shared by every call, so a `Pixels` object that changed between calls could be
+  judged from its old tiles; a detector keeps its own.
 - **`Comparison.exceeded` is replaced by `count`**, a `PixelCount`: `{ kind: 'complete' }`, or
   `{ kind: 'stopped' }` when counting stopped once more than the limit asked of `compare` had
   changed. A union of named cases reads, and narrows, more clearly than a boolean whose absence
@@ -75,10 +78,8 @@
   form. The types `ChangeLocation`, `Peak` and `PixelBox` are exported. A test that compares a
   whole result, or a failure message, exactly will see the new field and the new line.
 
-- **`createShiftDetector()`** returns a shift detector, as `isShifted` judges, with a tile cache
-  of its own. `isShifted` keeps one cache shared by every call, so a `Pixels` object that changes
-  between calls can get an answer from its old tiles; a fresh detector can't. The comparator now
-  makes one for each comparison, so its tiles go when the comparison does. Verdicts are
+- **`createShiftDetector()`** returns a shift detector with a tile cache of its own. The
+  comparator makes one for each comparison, so its tiles go when the comparison does. Verdicts are
   unchanged.
 
 - **`@cwolf-systems/playwright-perceptual/core`**, an entry point with everything but the

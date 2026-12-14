@@ -3,7 +3,7 @@
 
 export { isAntialiased } from './antialiasing.js';
 export { decodePng } from './png.js';
-export { createShiftDetector, isShifted } from './shift.js';
+export { createShiftDetector } from './shift.js';
 export type { NoiseDetector, Pixels, RgbaImage } from './types.js';
 
 // Not public: shared with the modules above, tagged so the published types leave it out.
