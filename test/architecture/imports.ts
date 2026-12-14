@@ -44,6 +44,9 @@ function importsOf(source: ts.SourceFile): Import[] {
 /** What is wrong with one import from `file`, or undefined. */
 function problemWith(compiled: Compiled, source: ts.SourceFile, found: Import): string | undefined {
   if (found.dynamic) return 'is an import(): src/ imports statically';
+  if (found.specifier === 'node:module' || found.specifier === 'module') {
+    return 'offers createRequire, which loads modules out of sight of this check: src/ imports statically';
+  }
   const resolved = compiled.resolve(found.specifier, source.fileName);
   const relativePath = found.specifier.startsWith('.');
   if (resolved === undefined) return relativePath ? 'does not resolve' : undefined;

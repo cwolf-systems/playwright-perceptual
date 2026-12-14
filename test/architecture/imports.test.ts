@@ -62,6 +62,18 @@ const PROBES: readonly (readonly [title: string, file: string, code: string, pro
     'is an import(): src/ imports statically',
   ],
   [
+    'createRequire',
+    'src/compare/required.ts',
+    "import { createRequire } from 'node:module';\nexport const load = createRequire(import.meta.url);\n",
+    'offers createRequire',
+  ],
+  [
+    "the package's own name",
+    'src/compare/self.ts',
+    "export { compareImages } from '@cwolf-systems/playwright-perceptual/core';\n",
+    'is core (layer 4), and compare (layer 2) imports only lower layers',
+  ],
+  [
     "the module's own index.ts",
     'src/compare/own-index.ts',
     "export { compareImages } from './index.js';\n",
@@ -146,6 +158,12 @@ describe('the lint rules generated from the map', () => {
     ],
     ['src/compare/x.ts', "export { compareImages } from './index.js';\n", 'would make a cycle'],
     ['src/compare/x.ts', "export const load = () => import('../color/index.js');\n", 'no import()'],
+    ['src/compare/x.ts', "export { createRequire } from 'node:module';\n", 'no createRequire'],
+    [
+      'src/compare/x.ts',
+      "export { compareImages } from '@cwolf-systems/playwright-perceptual/core';\n",
+      "not through the package's own name",
+    ],
   ])('name the fix in %s for %s', async (file, code, message) => {
     expect(await messages(file, code)).toEqual([expect.stringContaining(message)]);
   });

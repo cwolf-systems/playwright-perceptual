@@ -8,6 +8,17 @@ const PLAYWRIGHT = {
   allowTypeImports: true,
 };
 
+// createRequire would load any module, out of sight of the import rules.
+const NO_REQUIRE = ['node:module', 'module'].map((name) => ({
+  name,
+  message: 'src/ imports statically: no createRequire.',
+}));
+
+const SELF = {
+  regex: '^@cwolf-systems/playwright-perceptual(/|$)',
+  message: "Import from inside src/ by a relative path, not through the package's own name.",
+};
+
 // What test/architecture/ checks on resolved paths, matched here on the import's text so the
 // message comes where the mistake is made: a module imports only modules in lower layers, a
 // folder module only through its index.ts, and no file imports its own module's index.ts. From
@@ -37,7 +48,8 @@ function importRules(module, { playwright }) {
       message: `Import the file in ${module.name}/ directly: its own index.ts would make a cycle.`,
     });
   }
-  return ['error', { paths: playwright ? [PLAYWRIGHT] : [], patterns }];
+  const paths = playwright ? [PLAYWRIGHT, ...NO_REQUIRE] : NO_REQUIRE;
+  return ['error', { paths, patterns: [...patterns, SELF] }];
 }
 
 const layering = modules.map((module) => ({

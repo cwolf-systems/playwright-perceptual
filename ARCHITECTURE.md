@@ -23,10 +23,10 @@ Each folder in `src/` is a module, and so is each file in `src/` itself. `tools/
 them by layer, lowest first: `color` and `errors`; `image`; `compare`; `snapshot`; `matchers` and
 `core`, side by side; `index`. A module imports only modules in lower layers, and a folder module
 only through its `index.ts`, its surface for the modules above it. Inside a folder, files import
-each other freely, but not the folder's own `index.ts`, which would make a cycle; each folder
-keeps its shared types in its own `types.ts`. Nothing in `src/` uses `import()`. `core.ts` sits
-beside `matchers/` rather than above it, so it cannot import the matchers, and `./core` never
-loads Playwright.
+each other freely, but not the folder's own `index.ts`, which would make a cycle; each folder keeps
+its shared types in its own `types.ts`. Nothing in `src/` uses `import()` or `createRequire`, or
+imports the package by its own name. `core.ts` sits beside `matchers/` rather than above it, so it
+cannot import the matchers, and `./core` never loads Playwright.
 
 `test/architecture/` is the check: it resolves every import in `src/` with the compiler, wherever
 its file sits and however its path is spelled, and holds it to the list, and it holds the list to
