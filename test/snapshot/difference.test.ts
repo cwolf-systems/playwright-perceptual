@@ -52,20 +52,30 @@ describe('expectDifference', () => {
 
   it('reports a match when every screenshot matches until the timeout', async () => {
     const page = shows(GREY, 120);
-    const result = await expectDifference({
-      source: page.source,
-      store: new MemoryStore(GREY),
-      comparator: new PerceptualComparator(),
-      tolerance: {},
-    });
+    // A clock that moves only by the pauses, so the schedule is exact under any load.
+    let time = 0;
+    const wait = (ms: number): Promise<void> => {
+      time += ms;
+      return Promise.resolve();
+    };
+    const result = await expectDifference(
+      {
+        source: page.source,
+        store: new MemoryStore(GREY),
+        comparator: new PerceptualComparator(),
+        tolerance: {},
+      },
+      wait,
+      () => time,
+    );
     expect(result).toEqual({
       differs: false,
       message:
         'Expected the screenshot to differ from its baseline, but every screenshot matched it ' +
         'for the whole timeout, 120 ms.',
     });
-    expect(page.timeouts[0]).toBe(120);
-    expect(page.timeouts.length).toBeGreaterThan(1);
+    // Screenshots at 0 and 100 ms; the next pause ends at the deadline.
+    expect(page.timeouts).toEqual([120, 20]);
   });
 
   it('reports a page that changes and still matches its baseline as a match', async () => {

@@ -12,8 +12,10 @@ import {
   captureStable,
   shotOf,
   type Capture,
+  type Clock,
   type Judge,
   type Shot,
+  type Wait,
 } from './capture.js';
 import { decide } from './policy.js';
 import type { Artifact, ScreenshotSource, SnapshotStore } from './ports.js';
@@ -146,14 +148,19 @@ const waiting = (timeoutMs: number): string =>
  * there is no difference to find.
  * @internal
  */
-export async function expectDifference(request: DifferenceRequest): Promise<DifferenceResult> {
+export async function expectDifference(
+  request: DifferenceRequest,
+  wait?: Wait,
+  now?: Clock,
+): Promise<DifferenceResult> {
   const { source, store, comparator, tolerance } = request;
   const baselinePng = await store.readBaseline();
   if (baselinePng === null) {
     return { differs: false, message: `No baseline at ${store.location}.` };
   }
   const baseline = shotOf(baselinePng, store.location);
-  const found = await captureDifferent(source, judgeWith(comparator, tolerance), baseline);
+  const judge = judgeWith(comparator, tolerance);
+  const found = await captureDifferent(source, judge, baseline, wait, now);
   const expected = 'Expected the screenshot to differ from its baseline, but';
   switch (found.kind) {
     case 'differs':
