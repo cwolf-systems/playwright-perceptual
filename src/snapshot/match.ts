@@ -20,9 +20,13 @@ export interface MatchRequest {
   readonly mode: UpdateMode;
 }
 
-/** What `.not` needs to look for a difference: no update mode, since it never writes. */
+/**
+ * What `.not` needs to look for a difference: no update mode, since it never writes.
+ * @internal
+ */
 export type DifferenceRequest = Omit<MatchRequest, 'mode'>;
 
+/** @internal */
 export interface DifferenceResult {
   /** Whether the screenshot differs from its baseline beyond the tolerance. */
   readonly differs: boolean;
@@ -132,6 +136,7 @@ const waiting = (timeoutMs: number): string =>
  * Whether one screenshot differs from its baseline, as `.not.toMatchPerceptually` asks. It asks
  * for a difference, so it never writes a baseline it would then contradict, and without a
  * baseline there is no difference to find.
+ * @internal
  */
 export async function expectDifference(request: DifferenceRequest): Promise<DifferenceResult> {
   const { source, store, comparator, tolerance } = request;

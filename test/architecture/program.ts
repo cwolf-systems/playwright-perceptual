@@ -47,14 +47,13 @@ export interface Compiled {
   resolve(specifier: string, fileName: string): ts.ResolvedModuleFull | undefined;
 }
 
-/**
- * src/ as tsconfig.build.json compiles it, with `files` (paths from the root, to their text)
- * added, or in place of the files at those paths.
- */
-export function compile(files: Readonly<Record<string, string>> = {}): Compiled {
-  const overlay = new Map(Object.entries(files).map(([file, text]) => [join(ROOT, file), text]));
-  const host = ts.createCompilerHost(options);
-  const disk = ts.createCompilerHost(options);
+/** A compiler host that reads `overlay` (absolute paths, to their text) before the disk. */
+export function overlaid(
+  overlay: ReadonlyMap<string, string>,
+  compilerOptions: ts.CompilerOptions,
+): ts.CompilerHost {
+  const host = ts.createCompilerHost(compilerOptions);
+  const disk = ts.createCompilerHost(compilerOptions);
   host.getSourceFile = (fileName, language, ...rest) => {
     const text = overlay.get(fileName);
     return text === undefined
@@ -63,11 +62,28 @@ export function compile(files: Readonly<Record<string, string>> = {}): Compiled 
   };
   host.fileExists = (fileName) => overlay.has(fileName) || disk.fileExists(fileName);
   host.readFile = (fileName) => overlay.get(fileName) ?? disk.readFile(fileName);
+  host.directoryExists = (directory) =>
+    [...overlay.keys()].some((fileName) => fileName.startsWith(`${directory}/`)) ||
+    (disk.directoryExists?.(directory) ?? true);
+  return host;
+}
+
+/**
+ * src/ as tsconfig.build.json compiles it, with `files` (paths from the root, to their text)
+ * added, or in place of the files at those paths, and `overrides` over its options.
+ */
+export function compile(
+  files: Readonly<Record<string, string>> = {},
+  overrides: ts.CompilerOptions = {},
+): Compiled {
+  const overlay = new Map(Object.entries(files).map(([file, text]) => [join(ROOT, file), text]));
+  const compilerOptions = { ...options, ...overrides };
+  const host = overlaid(overlay, compilerOptions);
   const roots = [...new Set([...config.fileNames, ...overlay.keys()])];
   return {
-    program: ts.createProgram(roots, options, host),
+    program: ts.createProgram(roots, compilerOptions, host),
     resolve: (specifier, fileName) =>
-      ts.resolveModuleName(specifier, fileName, options, host).resolvedModule,
+      ts.resolveModuleName(specifier, fileName, compilerOptions, host).resolvedModule,
   };
 }
 

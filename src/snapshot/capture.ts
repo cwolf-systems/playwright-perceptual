@@ -2,12 +2,16 @@ import { decodePng, type RgbaImage } from '../image/index.js';
 import type { Comparison } from '../compare/index.js';
 import type { ScreenshotSource } from './ports.js';
 
+/** @internal */
 export interface Shot {
   readonly png: Buffer;
   readonly image: RgbaImage;
 }
 
-/** A screenshot, or a baseline, whose PNG is decoded the first time its image is read. */
+/**
+ * A screenshot, or a baseline, whose PNG is decoded the first time its image is read.
+ * @internal
+ */
 export function shotOf(png: Buffer, source: string): Shot {
   let image: RgbaImage | null = null;
   return {
@@ -19,13 +23,18 @@ export function shotOf(png: Buffer, source: string): Shot {
   };
 }
 
-/** How one image compares with another under the active tolerance. */
+/**
+ * How one image compares with another under the active tolerance.
+ * @internal
+ */
 export type Judgement =
   | { readonly kind: 'resized' }
   | { readonly kind: 'compared'; readonly comparison: Comparison; readonly agrees: boolean };
 
+/** @internal */
 export type Judge = (expected: RgbaImage, actual: RgbaImage) => Judgement;
 
+/** @internal */
 export type Capture =
   /** The first screenshot already matched the baseline. */
   | { readonly kind: 'matched'; readonly shot: Shot; readonly attempts: number }
@@ -40,9 +49,13 @@ export type Capture =
       readonly attempts: number;
     };
 
+/** @internal */
 export type Wait = (ms: number) => Promise<void>;
 
-/** The time now, in milliseconds. */
+/**
+ * The time now, in milliseconds.
+ * @internal
+ */
 export type Clock = () => number;
 
 /** Pauses after each capture, as Playwright's own loop makes; the last one repeats. */
@@ -74,6 +87,7 @@ type Unstable = Extract<Capture, { kind: 'unstable' }>;
  * Screenshots that are still changing at the deadline are reported as unstable, with the last
  * two: no screenshot is started with no time left, and one that runs out of time is not taken
  * for a failure of its own once two have been compared.
+ * @internal
  */
 export async function captureStable(
   source: ScreenshotSource,

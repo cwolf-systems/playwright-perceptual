@@ -16,6 +16,7 @@ export function decodePng(bytes: Buffer, source = 'image'): RgbaImage {
 // Paeth, encodes a diff image in about a third of the time for a few per cent more bytes.
 const PAETH = 4;
 
+/** @internal */
 export function encodePng(image: RgbaImage): Buffer {
   const png = new PNG({ width: image.width, height: image.height });
   png.data = Buffer.from(image.data.buffer, image.data.byteOffset, image.data.byteLength);

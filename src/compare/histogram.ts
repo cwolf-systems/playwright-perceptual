@@ -1,6 +1,7 @@
 /**
  * Fixed-width histogram for percentiles over millions of values without storing them. Percentiles
  * are accurate to one bin; values past the last bin land in it, and `max` stays exact.
+ * @internal
  */
 export class Histogram {
   private readonly bins: Uint32Array;

@@ -1,10 +1,14 @@
 import { InvalidOptionError } from '../errors.js';
 import type { CompareOptions } from './types.js';
 
+/** @internal */
 export const DEFAULT_MAX_DELTA_E = 1;
+/** @internal */
 export const DEFAULT_IGNORE_ANTIALIASING = true;
+/** @internal */
 export const DEFAULT_IGNORE_SHIFTS = true;
 
+/** @internal */
 export interface ResolvedCompareOptions {
   readonly maxDeltaE: number;
   readonly ignoreAntialiasing: boolean;
@@ -12,7 +16,10 @@ export interface ResolvedCompareOptions {
   readonly ignoreRounding: boolean;
 }
 
-/** Throws `InvalidOptionError` if an option is out of range. */
+/**
+ * Throws `InvalidOptionError` if an option is out of range.
+ * @internal
+ */
 export function validateCompareOptions(options: CompareOptions): void {
   const { maxDeltaE } = options;
   if (maxDeltaE !== undefined && !(maxDeltaE >= 0)) {
@@ -23,6 +30,7 @@ export function validateCompareOptions(options: CompareOptions): void {
 /**
  * Fills in the comparison options' defaults. `shiftDetector` says whether a shift detector is in
  * use at all: a comparator built with the shift detector set to `null` has none.
+ * @internal
  */
 export function resolveCompareOptions(
   options: CompareOptions = {},

@@ -60,6 +60,7 @@ function screenshotOf(
   };
 }
 
+/** @internal */
 export function createToMatchPerceptually(defaults: MatcherDefaults): ToMatchPerceptually {
   return async function toMatchPerceptually(
     this: ExpectMatcherState,

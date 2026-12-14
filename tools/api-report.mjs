@@ -97,7 +97,8 @@ export function advice(entry, report, outcome) {
       return (
         `API Extractor could not analyse ${entry}: ${outcome.error.split('\n')[0]}\n` +
         'This usually means a declaration in dist/ refers to a name its module does not export, ' +
-        'for example one the build stripped. The file it names is where to look.'
+        'for example one tagged @internal, which the build strips. `npm test` names the ' +
+        'declaration (test/architecture/tags.test.ts).'
       );
   }
 }

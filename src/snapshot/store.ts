@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import type { Artifact, SnapshotStore } from './ports.js';
 
+/** @internal */
 export interface SnapshotPaths {
   /** The baseline, where `testInfo.snapshotPath(name, { kind: 'screenshot' })` puts it. */
   readonly baseline: string;
@@ -11,6 +12,7 @@ export interface SnapshotPaths {
   readonly attachmentName: string;
 }
 
+/** @internal */
 export type Attach = (name: string, path: string) => Promise<void>;
 
 async function write(path: string, data: Buffer): Promise<void> {
@@ -21,7 +23,10 @@ async function write(path: string, data: Buffer): Promise<void> {
 const isMissing = (error: unknown): boolean =>
   error instanceof Error && 'code' in error && error.code === 'ENOENT';
 
-/** Keeps baselines and run images on disk, as `toHaveScreenshot` does. */
+/**
+ * Keeps baselines and run images on disk, as `toHaveScreenshot` does.
+ * @internal
+ */
 export class FileSnapshotStore implements SnapshotStore {
   constructor(
     private readonly paths: SnapshotPaths,

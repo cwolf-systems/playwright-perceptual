@@ -85,6 +85,20 @@ Put the judge's accuracy table in your pull request. If the change could affect 
 A change that loses a correct verdict is not merged, even if it gains others. If you think a
 label is wrong, see [Labels are frozen](#labels-are-frozen).
 
+### Exports: public or internal
+
+Public means named in `src/core.ts` or `src/index.ts`, and recorded in the API reports in `api/`.
+Everything else is internal, even if it is exported: a new export in a module is tagged
+`/** @internal */`, and if other modules need it, its folder's `index.ts` re-exports it in a tagged
+statement under "Not public". Making a name public is a change to the public API: name it in
+`core.ts` or `index.ts`, remove its tag, update the API reports and add a CHANGELOG entry. The unit
+tests fail until the tags agree with `core.ts` and `index.ts`, and `npm run api` until the reports
+agree with the build.
+
+Put the tag on its own line, as `/** @internal */` or as ` * @internal` closing a doc comment, and
+nowhere else, not even in a plain comment: the build strips whatever follows any comment that
+mentions it. ARCHITECTURE.md lists the rules the tests hold the tags to.
+
 ### Public API changes
 
 For any change to an exported type, option, default or behaviour:

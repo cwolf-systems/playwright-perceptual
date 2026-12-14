@@ -20,6 +20,7 @@ const FADE = 0.1;
 /**
  * Paints a diff image: changes red, anti-aliasing yellow, shifts blue, rounding pale blue,
  * everything else faded grey.
+ * @internal
  */
 export class DiffImage {
   readonly image: RgbaImage;

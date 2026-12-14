@@ -6,7 +6,10 @@ export { decodePng } from './png.js';
 export { createShiftDetector, isShifted } from './shift.js';
 export type { NoiseDetector, Pixels, RgbaImage } from './types.js';
 
-// Not public: for the other modules.
+// Not public: shared with the modules above, tagged so the published types leave it out.
+/** @internal */
 export { isAntialiasedEitherWay } from './antialiasing.js';
+/** @internal */
 export { encodePng } from './png.js';
+/** @internal */
 export { assertRgbaImage, Raster } from './raster.js';

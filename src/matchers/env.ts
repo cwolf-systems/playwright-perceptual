@@ -6,7 +6,10 @@ import {
   type UpdateMode,
 } from '../snapshot/index.js';
 
-/** What a screenshot assertion takes from the running test. */
+/**
+ * What a screenshot assertion takes from the running test.
+ * @internal
+ */
 export interface Env {
   readonly store: SnapshotStore;
   /** The update mode, as this Playwright release means it. */
@@ -20,6 +23,7 @@ const PNG_EXTENSION = /\.png$/i;
 /**
  * The running test's baseline store and update mode for the screenshot `name`, with or without
  * `.png`. The only place this package calls Playwright at run time.
+ * @internal
  */
 export function envFromTestInfo(name: string): Env {
   const testInfo = test.info();

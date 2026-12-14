@@ -9,6 +9,7 @@ const NAME = 'toBePerceptuallyNear';
 
 const percent = (share: number): string => `${Number((share * 100).toFixed(4))}%`;
 
+/** @internal */
 export function createToBePerceptuallyNear(defaults: MatcherDefaults): ToBePerceptuallyNear {
   return function toBePerceptuallyNear(
     this: ExpectMatcherState,

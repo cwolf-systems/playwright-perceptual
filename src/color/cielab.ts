@@ -47,7 +47,10 @@ const lightness = (t: number): number =>
 const dot = (row: Row, r: number, g: number, b: number): number =>
   row[0] * r + row[1] * g + row[2] * b;
 
-/** CIELAB coordinates of a packed 0xRRGGBB colour. */
+/**
+ * CIELAB coordinates of a packed 0xRRGGBB colour.
+ * @internal
+ */
 export function rgbToLab(rgb: number): Lab {
   const r = LINEAR[red(rgb)]!;
   const g = LINEAR[green(rgb)]!;

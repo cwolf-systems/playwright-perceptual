@@ -13,10 +13,16 @@ import type {
   PerceptualScreenshotOptions,
 } from './types.js';
 
-/** `toBePerceptuallyNear`'s default: every pixel unchanged. */
+/**
+ * `toBePerceptuallyNear`'s default: every pixel unchanged.
+ * @internal
+ */
 export const DEFAULT_WITHIN = 1;
 
-/** `toHaveScreenshot`'s capture defaults. */
+/**
+ * `toHaveScreenshot`'s capture defaults.
+ * @internal
+ */
 export const CAPTURE_DEFAULTS = { animations: 'disabled', caret: 'hide', scale: 'css' } as const;
 
 /** The options that configure the perceptual comparator, which a `comparator` replaces. */
@@ -50,6 +56,7 @@ function refuseReplacedOptions(
 /**
  * An assertion's options over the suite defaults, each checked once, at the start of the
  * assertion: a value out of range throws `InvalidOptionError` before anything is captured.
+ * @internal
  */
 export function resolveMatcherOptions<
   Overrides extends PerceptualScreenshotOptions | PerceptualPixelOptions,
@@ -72,6 +79,9 @@ export function resolveMatcherOptions<
   return options;
 }
 
-/** The comparator an assertion asked for, or the perceptual one its compare options configure. */
+/**
+ * The comparator an assertion asked for, or the perceptual one its compare options configure.
+ * @internal
+ */
 export const comparatorFor = (options: CompareOptions & ComparatorOption): ImageComparator =>
   options.comparator ?? new PerceptualComparator(options);

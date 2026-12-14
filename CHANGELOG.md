@@ -133,6 +133,10 @@
   and loads it with `require()`.
 - Migration: on Node 20 earlier than 20.19, upgrade Node; npm warns about `engines` (and refuses
   with `engine-strict`).
+- **The published declaration files describe only the public API.** Internal helpers were exported
+  from the per-module `.d.ts` files in `dist/`, which `exports` already kept out of reach; they are
+  now tagged `@internal` and left out by the build's `stripInternal`. The two entry points' types
+  are unchanged.
 
 ### Stricter: what this repository's CI checks (your tests are unaffected)
 
