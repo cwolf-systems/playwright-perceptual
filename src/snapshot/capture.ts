@@ -58,8 +58,11 @@ export type Wait = (ms: number) => Promise<void>;
  */
 export type Clock = () => number;
 
-/** Pauses after each capture, as Playwright's own loop makes; the last one repeats. */
-const PAUSES_MS = [0, 100, 250, 500, 1000] as const;
+/**
+ * Pauses after each capture; the last one repeats. Playwright waits 0, 100, 250 and 500 ms, then
+ * 1000 ms, before each of its screenshots, so the first is taken at once and these come between.
+ */
+const PAUSES_MS = [100, 250, 500, 1000] as const;
 
 const pauseAfter = (attempt: number): number => PAUSES_MS[Math.min(attempt, PAUSES_MS.length) - 1]!;
 
