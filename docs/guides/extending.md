@@ -26,6 +26,27 @@ export const expect = base.extend(
 Options given to an assertion override the suite's. `perceptualMatchers` is
 `createPerceptualMatchers()` with none.
 
+A `comparator` replaces the perceptual comparator, which `maxDeltaE`, `ignoreAntialiasing`,
+`ignoreShifts` and `ignoreRounding` configure. Where a suite's options and an assertion's meet, the
+line is:
+
+- **Refused:** any of those four under a suite's `comparator`, in the suite's options or an
+  assertion's. Nothing would use them, so they throw `InvalidOptionError` rather than being
+  ignored.
+- **Accepted:** an assertion's own `comparator` under a suite's `maxDeltaE`, or another of the four.
+  That assertion is judged by its comparator alone, and the suite's values don't apply to it. A
+  suite can't unset its defaults for one assertion, so refusing this would leave no way to use
+  another comparator under suite defaults.
+
+With `strict`, a comparator of your own as in [Another comparator](#another-comparator):
+
+```ts
+const tuned = base.extend(createPerceptualMatchers({ maxDeltaE: 2 }));
+
+// Accepted: `strict` judges this assertion, and the suite's maxDeltaE is not used.
+await tuned(page).toMatchPerceptually('chart', { comparator: strict });
+```
+
 ## Another comparator
 
 Anything that implements `ImageComparator` can replace the built-in comparison, per assertion or

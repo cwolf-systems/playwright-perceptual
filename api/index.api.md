@@ -27,7 +27,6 @@ export type ColorDifference = (expected: Lab, actual: Lab) => number;
 
 // @public
 export interface ComparatorOption {
-    // (undocumented)
     readonly comparator?: ImageComparator;
 }
 

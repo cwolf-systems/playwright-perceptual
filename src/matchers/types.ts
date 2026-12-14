@@ -25,6 +25,11 @@ export type CaptureOptions = Pick<
 
 /** Replaces the perceptual comparator, which the `CompareOptions` configure. */
 export interface ComparatorOption {
+  /**
+   * Judges in place of the perceptual comparator. `CompareOptions` given beside it, or in an
+   * assertion's options under a suite's `comparator`, throw `InvalidOptionError`. An assertion's
+   * own `comparator` under a suite's `CompareOptions` is accepted, and they don't apply to it.
+   */
   readonly comparator?: ImageComparator;
 }
 

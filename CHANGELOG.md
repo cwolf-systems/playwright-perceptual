@@ -162,6 +162,13 @@
   `import()`; ESLint's rules, generated from the same list, give the message in the editor. No
   public name changes.
 
+### Docs
+
+- **Where suite options and an assertion's `comparator` meet** is in the extending guide, with an
+  example, and on the `comparator` option's doc comment: comparison options under a suite's
+  `comparator` are refused; an assertion's own `comparator` under a suite's `maxDeltaE` is
+  accepted, and the suite's value doesn't apply to it. The rule is the one under "Changed" above.
+
 ## 0.3.0 (2026-11-28)
 
 What this release is for: making the accuracy claims checkable. **It changes no package code**:

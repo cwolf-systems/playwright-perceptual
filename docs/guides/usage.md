@@ -72,7 +72,8 @@ Options are checked at the start of each assertion. Out-of-range options throw
 `ignoreAntialiasing`, `ignoreShifts`, `ignoreRounding`) where a `comparator` replaces it: given
 with a `comparator` in the same set of options, or in an assertion's options under a suite's
 `comparator`. An assertion's own `comparator` over a suite's `maxDeltaE` is fine: the assertion
-replaces the comparator for itself, and a suite can't unset its defaults for one assertion. An
+replaces the comparator for itself, and a suite can't unset its defaults for one assertion
+([suite defaults](extending.md#defaults-for-a-whole-suite) has an example). An
 image whose data doesn't hold exactly its width × height RGBA pixels throws `InvalidImageError`;
 an unreadable baseline throws `PngDecodeError`.
 
