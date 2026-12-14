@@ -31,6 +31,7 @@
   "scripts": {
     "clean": "node --eval \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc -p tsconfig.build.json",
+    "api": "node tools/api-report.mjs",
     "prepublishOnly": "npm run build",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . && prettier --check .",
@@ -54,6 +55,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@microsoft/api-extractor": "^7.61.0",
     "@playwright/test": "^1.60.0",
     "@types/node": "^22.19.19",
     "@types/pngjs": "^6.0.5",

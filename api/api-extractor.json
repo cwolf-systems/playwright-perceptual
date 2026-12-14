@@ -1,0 +1,33 @@
+// API Extractor for the main entry point. It reads the built declarations in dist/, so build
+// first. `npm run api` checks the report in this folder against them; `npm run api -- --update`
+// rewrites it. See CONTRIBUTING.md.
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/api-extractor/v7/api-extractor.schema.json",
+  "projectFolder": "..",
+  "mainEntryPointFilePath": "<projectFolder>/dist/index.d.ts",
+  "newlineKind": "lf",
+  "apiReport": {
+    "enabled": true,
+    "reportFileName": "index",
+    "reportFolder": "<projectFolder>/api/",
+    "reportTempFolder": "<projectFolder>/test-results/api/"
+  },
+  "docModel": { "enabled": false },
+  "dtsRollup": { "enabled": false },
+  "tsdocMetadata": { "enabled": false },
+  "messages": {
+    "extractorMessageReporting": {
+      // Public means named in src/core.ts or src/index.ts, so declarations carry no release tag.
+      "ae-missing-release-tag": { "logLevel": "none" },
+      // Problems in the public API itself. Errors, kept out of the report, so that rewriting the
+      // report can't make them pass: a public declaration that refers to a type its entry point
+      // doesn't export, or to one tagged @internal, and doc comments that don't resolve.
+      "ae-forgotten-export": { "logLevel": "error", "addToApiReportFile": false },
+      "ae-incompatible-release-tags": { "logLevel": "error", "addToApiReportFile": false },
+      "ae-internal-missing-underscore": { "logLevel": "error", "addToApiReportFile": false },
+      "ae-internal-mixed-release-tag": { "logLevel": "error", "addToApiReportFile": false },
+      "ae-unresolved-inheritdoc-reference": { "logLevel": "error", "addToApiReportFile": false },
+      "ae-unresolved-inheritdoc-base": { "logLevel": "error", "addToApiReportFile": false }
+    }
+  }
+}
