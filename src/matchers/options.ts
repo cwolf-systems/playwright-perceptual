@@ -7,11 +7,22 @@ import {
 import { InvalidOptionError } from '../errors.js';
 import { validateTolerance } from '../snapshot/index.js';
 import type {
-  ComparatorOption,
+  AnyChoice,
   MatcherDefaults,
   PerceptualPixelOptions,
   PerceptualScreenshotOptions,
+  PixelSettings,
+  ScreenshotSettings,
 } from './types.js';
+
+/**
+ * A suite's defaults with an assertion's options laid over them, before they are checked.
+ * @internal
+ */
+export type ResolvedOptions<Overrides> = Omit<ScreenshotSettings, 'clip' | 'mask'> &
+  PixelSettings &
+  AnyChoice &
+  Overrides;
 
 /**
  * `toBePerceptuallyNear`'s default: every pixel unchanged.
@@ -59,8 +70,8 @@ function refuseReplacedOptions(
  * @internal
  */
 export function resolveMatcherOptions<
-  Overrides extends PerceptualScreenshotOptions | PerceptualPixelOptions,
->(defaults: MatcherDefaults, overrides: Overrides): MatcherDefaults & Overrides {
+  Overrides extends PerceptualScreenshotOptions<AnyChoice> | PerceptualPixelOptions<AnyChoice>,
+>(defaults: MatcherDefaults, overrides: Overrides): ResolvedOptions<Overrides> {
   // A suite's comparator applies to its own options and to an assertion's, unless the assertion
   // brings its own; an assertion's comparator replaces the suite's options, which is allowed, as
   // a suite can't unset its defaults for one assertion.
@@ -83,5 +94,5 @@ export function resolveMatcherOptions<
  * The comparator an assertion asked for, or the perceptual one its compare options configure.
  * @internal
  */
-export const comparatorFor = (options: CompareOptions & ComparatorOption): ImageComparator =>
+export const comparatorFor = (options: AnyChoice): ImageComparator =>
   options.comparator ?? new PerceptualComparator(options);

@@ -4,11 +4,15 @@
 export { createPerceptualMatchers, perceptualMatchers } from './create.js';
 export type {
   CaptureOptions,
-  ComparatorOption,
+  ChoiceUnder,
+  ComparatorChoice,
+  ComparatorOverride,
   MatcherDefaults,
   PerceptualMatchers,
   PerceptualPixelOptions,
   PerceptualScreenshotOptions,
+  PixelSettings,
+  ScreenshotSettings,
   ToBePerceptuallyNear,
   ToMatchPerceptually,
 } from './types.js';

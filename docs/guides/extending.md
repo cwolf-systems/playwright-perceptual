@@ -30,9 +30,11 @@ A `comparator` replaces the perceptual comparator, which `maxDeltaE`, `ignoreAnt
 `ignoreShifts` and `ignoreRounding` configure. Where a suite's options and an assertion's meet, the
 line is:
 
-- **Refused:** any of those four under a suite's `comparator`, in the suite's options or an
-  assertion's. Nothing would use them, so they throw `InvalidOptionError` rather than being
-  ignored.
+- **Refused:** any of those four beside a `comparator`, or under a suite's `comparator`, in the
+  suite's options or an assertion's. Nothing would use them. In TypeScript they don't compile: the
+  options are a `ComparatorChoice`, comparison options or a comparator but not both, and the
+  matchers of a suite with its own comparator take a `ComparatorOverride`, another comparator but
+  no comparison options. From JavaScript they throw `InvalidOptionError` rather than being ignored.
 - **Accepted:** an assertion's own `comparator` under a suite's `maxDeltaE`, or another of the four.
   That assertion is judged by its comparator alone, and the suite's values don't apply to it. A
   suite can't unset its defaults for one assertion, so refusing this would leave no way to use
@@ -45,6 +47,11 @@ const tuned = base.extend(createPerceptualMatchers({ maxDeltaE: 2 }));
 
 // Accepted: `strict` judges this assertion, and the suite's maxDeltaE is not used.
 await tuned(page).toMatchPerceptually('chart', { comparator: strict });
+
+const custom = base.extend(createPerceptualMatchers({ comparator: strict }));
+
+// Doesn't compile: under the suite's comparator, nothing would use maxDeltaE.
+await custom(page).toMatchPerceptually('chart', { maxDeltaE: 2 });
 ```
 
 ## Another comparator

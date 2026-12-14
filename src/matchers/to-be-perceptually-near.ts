@@ -2,7 +2,12 @@ import type { ExpectMatcherState, MatcherReturnType } from '@playwright/test';
 import { assertRgbaImage, type RgbaImage } from '../image/index.js';
 import { describeComparison, describeSize } from '../compare/index.js';
 import { allowedDiffPixels } from '../snapshot/index.js';
-import type { MatcherDefaults, PerceptualPixelOptions, ToBePerceptuallyNear } from './types.js';
+import type {
+  AnyChoice,
+  MatcherDefaults,
+  PerceptualPixelOptions,
+  ToBePerceptuallyNear,
+} from './types.js';
 import { comparatorFor, DEFAULT_WITHIN, resolveMatcherOptions } from './options.js';
 
 const NAME = 'toBePerceptuallyNear';
@@ -10,12 +15,14 @@ const NAME = 'toBePerceptuallyNear';
 const percent = (share: number): string => `${Number((share * 100).toFixed(4))}%`;
 
 /** @internal */
-export function createToBePerceptuallyNear(defaults: MatcherDefaults): ToBePerceptuallyNear {
+export function createToBePerceptuallyNear(
+  defaults: MatcherDefaults,
+): ToBePerceptuallyNear<AnyChoice> {
   return function toBePerceptuallyNear(
     this: ExpectMatcherState,
     actual: RgbaImage,
     expected: RgbaImage,
-    overrides: PerceptualPixelOptions = {},
+    overrides: PerceptualPixelOptions<AnyChoice> = {},
   ): MatcherReturnType {
     const options = resolveMatcherOptions(defaults, overrides);
     const within = options.within ?? DEFAULT_WITHIN;
