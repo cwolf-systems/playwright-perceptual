@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { encodePng } from '../../src/image/png.js';
 import { captureDifferent, captureStable, shotOf, type Judge } from '../../src/snapshot/capture.js';
-import { solid } from '../helpers.js';
+import type { Timeout } from '../../src/snapshot/types.js';
+import { limited, msOf, solid } from '../helpers.js';
 
 const shade = (v: number): Buffer => encodePng(solid(2, 2, [v, v, v, 255]));
 
@@ -30,15 +31,15 @@ const exact: Judge = (expected, actual) => {
 };
 
 /** A page that changes `changes` times, then holds still, recording each capture's timeout. */
-function settling(changes: number, timeoutMs: number) {
+function settling(changes: number, timeout: Timeout) {
   let n = 0;
   const timeouts: number[] = [];
   return {
     timeouts,
     source: {
-      timeoutMs,
-      capture: (timeout: number) => {
-        timeouts.push(timeout);
+      timeout,
+      capture: (timeout: Timeout) => {
+        timeouts.push(msOf(timeout));
         return Promise.resolve(shade(Math.min(n++, changes) * 10));
       },
     },
@@ -48,7 +49,7 @@ function settling(changes: number, timeoutMs: number) {
 describe('captureStable', () => {
   it('pauses between captures as Playwright does, longer each time', async () => {
     const pauses: number[] = [];
-    const page = settling(6, 60_000);
+    const page = settling(6, limited(60_000));
     const capture = await captureStable(page.source, exact, null, (ms) => {
       pauses.push(ms);
       return Promise.resolve();
@@ -59,7 +60,7 @@ describe('captureStable', () => {
   });
 
   it('gives each screenshot the time that remains', async () => {
-    const page = settling(2, 60_000);
+    const page = settling(2, limited(60_000));
     await captureStable(page.source, exact, null, () => Promise.resolve());
     expect(page.timeouts).toHaveLength(4);
     for (const timeout of page.timeouts) {
@@ -68,8 +69,8 @@ describe('captureStable', () => {
     }
   });
 
-  it('waits as long as it takes when the timeout is infinite', async () => {
-    const page = settling(20, Number.POSITIVE_INFINITY);
+  it('waits as long as it takes with no time limit', async () => {
+    const page = settling(20, { kind: 'unlimited' });
     const capture = await captureStable(page.source, exact, null, () => Promise.resolve());
     expect(capture).toMatchObject({ kind: 'stable', attempts: 22 });
     expect(page.timeouts.every((timeout) => timeout === Number.POSITIVE_INFINITY)).toBe(true);
@@ -77,7 +78,7 @@ describe('captureStable', () => {
 
   it('never pauses past the deadline', async () => {
     const pauses: number[] = [];
-    const page = settling(1_000, 30);
+    const page = settling(1_000, limited(30));
     const capture = await captureStable(page.source, exact, null, (ms) => {
       pauses.push(ms);
       return new Promise((resolve) => setTimeout(resolve, ms));
@@ -114,12 +115,13 @@ describe('captureStable at the deadline', () => {
     return {
       timeouts,
       source: {
-        timeoutMs,
-        capture: (timeout: number) => {
-          timeouts.push(timeout);
-          if (timeout < costMs) {
-            time.pass(timeout);
-            return Promise.reject(new TimeoutError(`Timeout ${timeout}ms exceeded.`));
+        timeout: limited(timeoutMs),
+        capture: (timeout: Timeout) => {
+          const ms = msOf(timeout);
+          timeouts.push(ms);
+          if (ms < costMs) {
+            time.pass(ms);
+            return Promise.reject(new TimeoutError(`Timeout ${ms}ms exceeded.`));
           }
           time.pass(costMs);
           return Promise.resolve(shade((n++ % 2) * 10));
@@ -167,7 +169,7 @@ describe('captureStable at the deadline', () => {
     let n = 0;
     let failure: unknown = new Error('Page closed');
     const source = {
-      timeoutMs: 1_000,
+      timeout: limited(1_000),
       capture: () => {
         // Screenshots at 0, 400 and 950 ms; the third ends past the deadline.
         time.pass(300);
@@ -199,9 +201,9 @@ describe('captureDifferent', () => {
         return Promise.resolve();
       },
       source: {
-        timeoutMs,
-        capture: (timeout: number) => {
-          timeouts.push(timeout);
+        timeout: limited(timeoutMs),
+        capture: (timeout: Timeout) => {
+          timeouts.push(msOf(timeout));
           return Promise.resolve(shade(levels[Math.min(n++, levels.length - 1)]!));
         },
       },
@@ -243,12 +245,13 @@ describe('captureDifferent', () => {
   it('ends as unchanged when a screenshot runs out of time at the deadline', async () => {
     let time = 0;
     const source = {
-      timeoutMs: 1_000,
-      capture: (timeout: number) => {
+      timeout: limited(1_000),
+      capture: (timeout: Timeout) => {
         // Each screenshot takes 300 ms, and fails as Playwright's does with less time than that: the
         // third, at 950 ms, has 50 ms left.
-        if (timeout < 300) {
-          time += timeout;
+        const ms = msOf(timeout);
+        if (ms < 300) {
+          time += ms;
           return Promise.reject(Object.assign(new Error('Timeout'), { name: 'TimeoutError' }));
         }
         time += 300;
@@ -264,7 +267,10 @@ describe('captureDifferent', () => {
   });
 
   it('lets an error in the first screenshot through', async () => {
-    const source = { timeoutMs: 1_000, capture: () => Promise.reject(new Error('page closed')) };
+    const source = {
+      timeout: limited(1_000),
+      capture: () => Promise.reject(new Error('page closed')),
+    };
     await expect(captureDifferent(source, exact, baseline)).rejects.toThrow('page closed');
   });
 

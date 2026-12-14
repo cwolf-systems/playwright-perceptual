@@ -6,7 +6,7 @@ import type {
   Page,
   PageScreenshotOptions,
 } from '@playwright/test';
-import { expectDifference, matchSnapshot } from '../snapshot/index.js';
+import { expectDifference, matchSnapshot, type Timeout } from '../snapshot/index.js';
 import type { MatcherDefaults, PerceptualScreenshotOptions, ToMatchPerceptually } from './types.js';
 import { envFromTestInfo } from './env.js';
 import { CAPTURE_DEFAULTS, comparatorFor, resolveMatcherOptions } from './options.js';
@@ -24,14 +24,18 @@ async function nextFrames(page: Page): Promise<void> {
   await page.evaluate(TWO_FRAMES);
 }
 
-/** Playwright's screenshot timeout, where 0 means none. */
-const playwrightTimeout = (timeoutMs: number): number =>
-  Number.isFinite(timeoutMs) ? Math.max(1, Math.ceil(timeoutMs)) : 0;
+/** Playwright's screenshot timeout, where 0 means none, and a limit is at least 1 ms. */
+const playwrightTimeout = (timeout: Timeout): number =>
+  timeout.kind === 'unlimited' ? 0 : Math.max(1, Math.ceil(timeout.ms));
+
+/** A timeout as Playwright's options give it, where 0 means none. */
+const timeoutOf = (ms: number): Timeout =>
+  ms === 0 ? { kind: 'unlimited' } : { kind: 'limited', ms };
 
 function screenshotOf(
   target: Page | Locator,
   options: PerceptualScreenshotOptions,
-): (timeoutMs: number) => Promise<Buffer> {
+): (timeout: Timeout) => Promise<Buffer> {
   const { animations, caret, scale, mask, maskColor, omitBackground, style, fullPage, clip } = {
     ...CAPTURE_DEFAULTS,
     ...options,
@@ -51,9 +55,9 @@ function screenshotOf(
     ...(fullPage && { fullPage }),
     ...(clip && { clip }),
   };
-  return async (timeoutMs) => {
+  return async (left) => {
     await nextFrames(page);
-    const timeout = playwrightTimeout(timeoutMs);
+    const timeout = playwrightTimeout(left);
     return isPage(target)
       ? target.screenshot({ ...pageOptions, timeout })
       : target.screenshot({ ...shared, timeout });
@@ -73,14 +77,12 @@ export function createToMatchPerceptually(defaults: MatcherDefaults): ToMatchPer
     const comparator = comparatorFor(options);
     const capture = screenshotOf(target, options);
     const hint = this.utils.matcherHint(NAME, undefined, name, { isNot: this.isNot });
-    // In Playwright a timeout of 0 means none.
-    const timeout = options.timeout ?? this.timeout;
-    const timeoutMs = timeout === 0 ? Number.POSITIVE_INFINITY : timeout;
+    const timeout = timeoutOf(options.timeout ?? this.timeout);
 
     if (this.isNot) {
       // Playwright inverts `pass` for .not: it is whether the screenshot matches.
       const difference = await expectDifference({
-        source: { capture, timeoutMs },
+        source: { capture, timeout },
         store,
         comparator,
         tolerance: options,
@@ -93,7 +95,7 @@ export function createToMatchPerceptually(defaults: MatcherDefaults): ToMatchPer
     }
 
     const result = await matchSnapshot({
-      source: { capture, timeoutMs },
+      source: { capture, timeout },
       store,
       comparator,
       tolerance: options,

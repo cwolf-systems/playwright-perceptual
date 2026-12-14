@@ -1,3 +1,7 @@
+/** How long a wait may last: up to `ms` milliseconds, or as long as it takes. */
+export type Timeout =
+  { readonly kind: 'limited'; readonly ms: number } | { readonly kind: 'unlimited' };
+
 /** How many changed pixels still count as a match. */
 export interface Tolerance {
   readonly maxDiffPixels?: number;

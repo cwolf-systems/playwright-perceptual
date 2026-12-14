@@ -5,7 +5,7 @@ import { PngDecodeError } from '../../src/errors.js';
 import { encodePng } from '../../src/image/png.js';
 import { matchSnapshot } from '../../src/snapshot/match.js';
 import type { Tolerance, UpdateMode } from '../../src/snapshot/types.js';
-import { MemoryStore, solid } from '../helpers.js';
+import { limited, MemoryStore, solid } from '../helpers.js';
 
 const GREY = encodePng(solid(4, 4, [128, 128, 128, 255]));
 const RED = encodePng(solid(4, 4, [200, 40, 40, 255]));
@@ -16,7 +16,7 @@ function screens(...shots: Buffer[]) {
   let i = 0;
   return {
     capture: () => Promise.resolve(shots[Math.min(i++, shots.length - 1)]!),
-    timeoutMs: 1_000,
+    timeout: limited(1_000),
   };
 }
 
@@ -63,7 +63,7 @@ describe('matchSnapshot', () => {
     const store = new MemoryStore();
     let captured = 0;
     const result = await matchSnapshot({
-      source: { capture: () => Promise.resolve((captured++, GREY)), timeoutMs: 1_000 },
+      source: { capture: () => Promise.resolve((captured++, GREY)), timeout: limited(1_000) },
       store,
       comparator: new PerceptualComparator(),
       tolerance: {},
@@ -121,7 +121,7 @@ describe('matchSnapshot', () => {
   it('fails when screenshots never settle, showing the last two differ', async () => {
     let n = 0;
     const result = await matchSnapshot({
-      source: { capture: () => Promise.resolve(n++ % 2 === 0 ? RED : GREY), timeoutMs: 20 },
+      source: { capture: () => Promise.resolve(n++ % 2 === 0 ? RED : GREY), timeout: limited(20) },
       store: new MemoryStore(GREY),
       comparator: new PerceptualComparator(),
       tolerance: {},
@@ -143,7 +143,7 @@ describe('matchSnapshot', () => {
       }
     })();
     const result = await matchSnapshot({
-      source: { capture: () => Promise.resolve(n++ % 2 === 0 ? RED : GREY), timeoutMs: 20 },
+      source: { capture: () => Promise.resolve(n++ % 2 === 0 ? RED : GREY), timeout: limited(20) },
       store: new MemoryStore(GREY),
       comparator,
       tolerance: {},
@@ -279,7 +279,7 @@ describe('matchSnapshot', () => {
     let n = 0;
     const store = new MemoryStore(GREY);
     const result = await matchSnapshot({
-      source: { capture: () => Promise.resolve(n++ % 2 === 0 ? WIDE : GREY), timeoutMs: 20 },
+      source: { capture: () => Promise.resolve(n++ % 2 === 0 ? WIDE : GREY), timeout: limited(20) },
       store,
       comparator: new PerceptualComparator(),
       tolerance: {},

@@ -16,6 +16,11 @@ message, fails faster, and passes a byte-identical screenshot without decoding i
   differs from the baseline and fails if it still matches, and a page that holds still fails at
   the timeout, with a message that says so. A first screenshot that differs passes at once, as
   before.
+- **A screenshot source's timeout is a `Timeout`**, `{ kind: 'limited', ms }` or
+  `{ kind: 'unlimited' }`, in place of a number where `Infinity` meant no limit:
+  `ScreenshotSource.timeout` for the whole wait, and the argument to `capture` for the time left.
+  The capture loops work from a deadline that is a time or none, so no number stands for "no
+  limit". The matchers' `timeout` option is unchanged: a number, 0 for none, as in Playwright.
 - **`PerceptualError` is abstract**: each error the package throws is one of its four subclasses,
   and carries a `kind`.
 - **`isShifted` is removed**: `createShiftDetector()` is the one shift detector. `isShifted` kept

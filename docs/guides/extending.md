@@ -119,13 +119,18 @@ images.
 `matchSnapshot` runs the whole snapshot workflow against any `SnapshotStore`; the matcher keeps
 baselines on disk where Playwright does. A store reads and writes the baseline and records a run's
 images; each method returns a promise, so a store can be remote. For `'expected'`, `record` is
-given the baseline as the run leaves it.
+given the baseline as the run leaves it. A screenshot source says how long the whole wait may last,
+as a `Timeout`: `{ kind: 'limited', ms }` or `{ kind: 'unlimited' }`; each capture is given the
+time left, in the same form.
 
 ```ts
 import { matchSnapshot, PerceptualComparator } from '@cwolf-systems/playwright-perceptual';
 
 const result = await matchSnapshot({
-  source: { capture: () => page.screenshot(), timeoutMs: 5_000 },
+  source: {
+    capture: (left) => page.screenshot({ timeout: left.kind === 'limited' ? left.ms : 0 }),
+    timeout: { kind: 'limited', ms: 5_000 },
+  },
   store: myStore,
   comparator: new PerceptualComparator(),
   tolerance: { maxDiffPixels: 0 },

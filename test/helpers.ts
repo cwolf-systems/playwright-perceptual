@@ -1,7 +1,15 @@
 import type { Artifact, SnapshotStore } from '../src/snapshot/ports.js';
 import type { RgbaImage } from '../src/image/types.js';
+import type { Timeout } from '../src/snapshot/types.js';
 
 export type Rgba = readonly [number, number, number, number];
+
+/** A timeout of `ms` milliseconds. */
+export const limited = (ms: number): Timeout => ({ kind: 'limited', ms });
+
+/** A screenshot's timeout in milliseconds, Infinity for none, to compare in tests. */
+export const msOf = (timeout: Timeout): number =>
+  timeout.kind === 'limited' ? timeout.ms : Number.POSITIVE_INFINITY;
 
 export function solid(width: number, height: number, rgba: Rgba): RgbaImage {
   const data = new Uint8Array(width * height * 4);

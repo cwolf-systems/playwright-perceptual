@@ -40,6 +40,7 @@ export {
   type MatchResult,
   type ScreenshotSource,
   type SnapshotStore,
+  type Timeout,
   type Tolerance,
   type UpdateMode,
 } from './snapshot/index.js';

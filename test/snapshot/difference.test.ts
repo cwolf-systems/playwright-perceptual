@@ -3,8 +3,8 @@ import { PerceptualComparator } from '../../src/compare/comparator.js';
 import type { ImageComparator } from '../../src/compare/types.js';
 import { encodePng } from '../../src/image/png.js';
 import { expectDifference } from '../../src/snapshot/match.js';
-import type { Tolerance } from '../../src/snapshot/types.js';
-import { MemoryStore, solid } from '../helpers.js';
+import type { Timeout, Tolerance } from '../../src/snapshot/types.js';
+import { limited, MemoryStore, msOf, solid } from '../helpers.js';
 
 const GREY = encodePng(solid(4, 4, [128, 128, 128, 255]));
 const RED = encodePng(solid(4, 4, [200, 40, 40, 255]));
@@ -16,9 +16,9 @@ function shows(shot: Buffer, timeoutMs = 1_000) {
   return {
     timeouts,
     source: {
-      timeoutMs,
-      capture: (timeout: number) => {
-        timeouts.push(timeout);
+      timeout: limited(timeoutMs),
+      capture: (timeout: Timeout) => {
+        timeouts.push(msOf(timeout));
         return Promise.resolve(shot);
       },
     },
@@ -95,7 +95,10 @@ describe('expectDifference', () => {
     const level = (v: number): Buffer => encodePng(solid(4, 4, [v, v, v, 255]));
     const shots = [level(42), level(58)];
     const result = await expectDifference({
-      source: { timeoutMs: 1_000, capture: () => Promise.resolve(shots.shift() ?? level(58)) },
+      source: {
+        timeout: limited(1_000),
+        capture: () => Promise.resolve(shots.shift() ?? level(58)),
+      },
       store: new MemoryStore(level(50)),
       comparator: nearby,
       tolerance: {},
