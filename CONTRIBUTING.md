@@ -43,7 +43,7 @@ point doesn't export; rewriting the report doesn't clear that, and the message s
 | Docs, tests, tooling       | Nothing more                                        |
 | A bug fix                  | A test that fails without the fix                   |
 | A detector change          | A judge run                                         |
-| A change to the public API | A migration note and a downstream check             |
+| A change to the public API | The updated API report and a CHANGELOG entry        |
 | A new detector design      | An issue first, then approaches judged side by side |
 
 A detector change is anything in `src/image/` or `src/compare/`, or a default that can change a
@@ -85,16 +85,18 @@ Put the judge's accuracy table in your pull request. If the change could affect 
 A change that loses a correct verdict is not merged, even if it gains others. If you think a
 label is wrong, see [Labels are frozen](#labels-are-frozen).
 
-### Migration note and downstream check
+### Public API changes
 
 For any change to an exported type, option, default or behaviour:
 
 - A change to a public name or signature shows in the diff of `api/index.api.md` or
   `api/core.api.md`. A default or a behaviour does not, so look for those yourself.
-- Add an entry to `CHANGELOG.md` that says what changed and what a user must do.
-- Pack the build (`npm pack`), install it in a project that uses this package, and run that
-  project's visual tests against the previous release. Say in the pull request what you ran and
-  what changed.
+- Add an entry to `CHANGELOG.md` that says what changed and why.
+- Run `npm run test:runner`, which builds the package and loads it as a project that installs it
+  would.
+
+Until 1.0, a breaking change removes the old name or behaviour outright: no deprecation period and
+no migration notes.
 
 ### New detector designs
 
